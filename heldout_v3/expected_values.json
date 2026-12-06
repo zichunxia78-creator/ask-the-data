@@ -1,0 +1,69 @@
+{
+ "W01_top_category_bottles_Mar": {
+  "AMERICAN VODKAS": 4594.0,
+  "WHISKEY LIQUEUR": 4130.0
+ },
+ "W02_top5_vendors_dollars_H2": {
+  "SAZERAC COMPANY  INC": 310512.35,
+  "DIAGEO AMERICAS": 295208.59,
+  "FIFTH GENERATION DISTILLED SPIRITS, INC.": 115085.62,
+  "LUXCO INC": 103870.75,
+  "HEAVEN HILL BRANDS": 103496.59,
+  "JIM BEAM BRANDS": 81541.57
+ },
+ "W03_polk_liters_Q3_Q4": [
+  10180.15,
+  11642.42
+ ],
+ "W06_dollars_Jan_Dec": [
+  228330.92,
+  272202.0
+ ],
+ "W07_store4131_bottles_2025": 17460.0,
+ "W09_total_dollars": 2980272.55,
+ "W11_lowest_county_liters": {
+  "UNION": 2149.27,
+  "WEBSTER": 2397.25
+ },
+ "W14_Q4_dollars_liters_ratio": [
+  775914.07,
+  40237.65,
+  19.28
+ ],
+ "W15_top3_county_dollars_2025": {
+  "POLK": 811922.96,
+  "DUBUQUE": 379985.93,
+  "POTTAWATTAMIE": 356604.37
+ },
+ "W15_top3_county_liters_2025": {
+  "POLK": 43049.56,
+  "POTTAWATTAMIE": 23003.11,
+  "EMMET": 17160.31
+ },
+ "W15_top3_county_liters_Q4": {
+  "POLK": 11642.42,
+  "POTTAWATTAMIE": 5743.88,
+  "CARROLL": 4417.3
+ },
+ "W04_top_abs_increase_Q1_Q2": {
+  "4131": 21113.25,
+  "4001": 14025.3
+ },
+ "W04_top_pct_increase_Q1_Q2": {
+  "5322": 55.43,
+  "2699": 50.31
+ },
+ "W12_top_store_bottles_all_vodka_Q2": {
+  "010386": 2974.0,
+  "4131": 1964.0
+ },
+ "W12_top_store_bottles_AMERICAN_VODKAS_only_Q2": {
+  "010386": 2689.0,
+  "6126": 1345.0
+ },
+ "W10_item65013_H1": {
+  "n": 0,
+  "distinct_prices": 0,
+  "gate": "fails"
+ }
+}

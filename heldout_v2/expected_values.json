@@ -1,0 +1,36 @@
+{
+ "V02_top3_stores_bottles_Q1": {
+  "010386": 10053,
+  "5682": 7038,
+  "6126": 4200,
+  "2556": 4124
+ },
+ "V02_top3_stores_dollars_Q1": {
+  "010386": 102515.33,
+  "5682": 68194.32,
+  "5077": 64140.66,
+  "2556": 62818.55
+ },
+ "V03_top_county_bottles_Q1": {
+  "POLK": 15797,
+  "DUBUQUE": 10053
+ },
+ "V06_dollars_May2025": 249651.47,
+ "V07_store4131_liters_Q4": 5833.6,
+ "V08_dollars_Jan2025": 228330.92,
+ "V12_raw_total_dollars": 3607727.28,
+ "V12_raw_exact_duplicates": 4802,
+ "V13_top5_share_pct": 49.11,
+ "V13_top5_dollars_and_total": [
+  1463661.66,
+  2980272.55
+ ],
+ "V15_top_vendor_liters_Q2": {
+  "421 SAZERAC COMPANY  INC": 10657.29,
+  "260 DIAGEO AMERICAS": 5377.19
+ },
+ "V15_top_vendor_bottles_Q2": {
+  "421 SAZERAC COMPANY  INC": 21519,
+  "260 DIAGEO AMERICAS": 7476
+ }
+}

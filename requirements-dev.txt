@@ -1,0 +1,5 @@
+# Agent + development dependencies. The supplied requirements.txt is left
+# unchanged because manifest.json records its checksum.
+-r requirements.txt
+openai
+pytest

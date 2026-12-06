@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ask the Data: agent evaluation workspace</title>
+<style>
+  :root {
+    --ink:#14161a; --muted:#5d6470; --line:#dfe2e8; --soft:#f6f7f9;
+    --brand:#3e3fb0; --brand-soft:#ecebfb; --brand-line:#b9b8ef;
+    --pass-bg:#dcf3e2; --pass:#16692f; --fail-bg:#fde3e1; --fail:#a3231a;
+    --bord-bg:#fdf0c4; --bord:#7a5600; --grey-bg:#eef0f3; --grey:#4b5260;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); background:#fff; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+
+  /* top bar */
+  .top { height:56px; display:flex; align-items:center; gap:18px; padding:0 34px; border-bottom:1px solid var(--line); }
+  .top h1 { font-size:24px; margin:0; letter-spacing:-.2px; }
+  .top .sep { width:1px; height:24px; background:#9aa0aa; }
+  .top .sub { font-size:17px; color:#333a44; }
+  .top .right { margin-left:auto; display:flex; align-items:center; gap:18px; font-size:15px; }
+  .pill { display:inline-block; padding:4px 14px; border-radius:999px; background:var(--grey-bg); border:1px solid var(--line); }
+
+  .wrap { display:grid; grid-template-columns:354px 1fr; height:calc(100vh - 56px); }
+
+  /* sidebar */
+  #side { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
+  #side .head { padding:20px 16px 10px 28px; }
+  #side h2 { font-size:22px; margin:0 0 14px; }
+  .search { display:flex; align-items:center; gap:8px; border:1px solid #c9cdd4; border-radius:6px; padding:9px 12px; }
+  .search input { border:0; outline:0; width:100%; }
+  .filters { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+  .filters select { width:100%; padding:9px 10px; border:1px solid #c9cdd4; border-radius:6px; background:#fff; }
+  #list { overflow:auto; padding:6px 14px 10px 28px; flex:1; }
+  .card { border:1px solid var(--line); border-radius:6px; padding:12px 14px; margin-bottom:10px; cursor:pointer; background:#fff; }
+  .card:hover { border-color:var(--brand-line); }
+  .card.sel { background:var(--brand-soft); border-color:var(--brand-line); box-shadow:inset 4px 0 0 var(--brand); }
+  .card .id { font-weight:700; font-size:16px; }
+  .card .q { font-size:15px; margin:2px 0; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .card .meta { font-size:13px; color:var(--muted); margin-bottom:6px; }
+  #side .foot { padding:12px 28px 16px; font-size:14px; color:var(--muted); border-top:1px solid #eef0f3; }
+
+  .chip { display:inline-block; padding:2px 10px; border-radius:999px; font-size:14px; margin:2px 4px 2px 0; border:1px solid transparent; white-space:nowrap; }
+  .c-pass { background:var(--pass-bg); color:var(--pass); }
+  .c-fail { background:var(--fail-bg); color:var(--fail); }
+  .c-borderline { background:var(--bord-bg); color:var(--bord); }
+  .c-not_checked, .c-grey { background:var(--grey-bg); color:var(--grey); }
+  .c-outline { background:#fff; border-color:#c9cdd4; color:#2c3038; }
+  .c-brand { background:var(--brand-soft); color:var(--brand); }
+
+  /* main */
+  #main { overflow:auto; padding:18px 28px 40px 30px; }
+  #main h2.title { font-size:28px; margin:0; letter-spacing:-.2px; }
+  .subtitle { color:#333a44; margin:2px 0 4px; }
+  .runmeta { color:var(--muted); font-size:13px; margin-bottom:12px; }
+  .box { border:1px solid #c9cdd4; border-radius:6px; background:#fff; }
+  .expected { display:grid; grid-template-columns:28px 1fr; gap:6px; padding:10px 16px; cursor:pointer; margin-bottom:14px; }
+  .expected .chev { padding-top:6px; transition:transform .15s; }
+  .expected.closed .chev { transform:rotate(-90deg); }
+  .expected.closed .more { display:none; }
+  .expected b { font-size:17px; margin-right:10px; }
+  .expected .more { margin-top:6px; font-size:14px; color:#333a44; }
+  .expected .more div { margin-top:3px; }
+
+  /* conversation */
+  .conv { padding:4px 0 8px; }
+  .msg { display:flex; gap:14px; margin:10px 0; align-items:flex-start; }
+  .msg.user { justify-content:flex-end; }
+  .av { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; flex:none; }
+  .msg.user .av { background:var(--brand-soft); color:var(--brand); }
+  .msg.agent .av { background:var(--grey-bg); color:#333; }
+  .bubble { max-width:78%; }
+  .msg.user .bubble { background:var(--brand-soft); padding:9px 18px; border-radius:10px; font-size:16px; }
+  .msg.agent .bubble { border:1px solid #c9cdd4; border-radius:8px; padding:10px 16px; font-size:16px; background:#fff; }
+  .msg.agent .bubble .text { white-space:pre-wrap; }
+  .bubble .tags { margin-top:8px; }
+  .scope { margin-top:8px; background:var(--soft); border-radius:4px; padding:7px 12px; font-size:14px; }
+  .scope li { margin:2px 0; }
+  .scope ul { margin:4px 0 0 18px; padding:0; }
+  .note { font-size:13px; color:var(--muted); margin:6px 0 6px 52px; }
+
+  .tool { margin:10px 0 10px 52px; border:1px solid #c9cdd4; border-radius:6px; background:#fff; }
+  .tool .row { display:flex; align-items:center; gap:14px; padding:10px 16px; }
+  .tool .ic { font-size:20px; width:24px; text-align:center; }
+  .tool .name { font-weight:700; font-size:16px; }
+  .args { color:var(--muted); font-size:14px; }
+  .tool .acts { margin-left:auto; display:flex; align-items:center; gap:16px; }
+  .tool a, .link { color:var(--brand); cursor:pointer; text-decoration:underline; font-size:15px; }
+  .tool .x { border-left:1px solid var(--line); padding-left:14px; cursor:pointer; user-select:none; }
+  .tool .detail { display:none; border-top:1px solid #eef0f3; padding:8px 16px; }
+  .tool.open .detail { display:block; }
+  .event { margin:4px 0 4px 52px; font-size:13px; color:var(--muted); }
+  pre { white-space:pre-wrap; background:var(--soft); border:1px solid #eef0f3; border-radius:4px; padding:8px 10px; margin:6px 0; font:12.5px/1.45 ui-monospace, Menlo, monospace; }
+  .output { margin:6px 0 10px 52px; }
+  .illus { text-align:right; font-style:italic; color:#333a44; font-size:14px; margin:4px 0 10px; }
+
+  /* checks */
+  .panel { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin-bottom:14px; }
+  .panel h3 { font-size:22px; margin:0; }
+  .panel .ph { display:flex; align-items:flex-start; }
+  .panel .ph .r { margin-left:auto; }
+  .panel .psub { color:var(--muted); font-size:15px; margin-bottom:8px; }
+  .checks { width:100%; border-collapse:collapse; border-top:1px solid var(--line); }
+  .checks td { padding:7px 6px; border-bottom:1px solid var(--line); vertical-align:middle; font-size:15px; }
+  .checks td.n { font-weight:700; }
+  .checks .ico { width:30px; }
+  .dot { width:20px; height:20px; min-width:20px; flex:none; vertical-align:middle; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px; color:#fff; }
+  .dot.pass { background:#2f9e55; } .dot.fail { background:#c8382c; } .dot.borderline { background:#c9971b; }
+  .dot.none { border:1.5px solid #6b7280; background:#fff; box-sizing:border-box; }
+  .checks .why { color:#3b414b; font-size:14px; }
+  .rationale td { background:var(--soft); font-size:14px; }
+  .warn { font-size:13px; color:var(--muted); margin-top:8px; }
+
+  /* review */
+  .rv-opts { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin:10px 0 10px; }
+  .rv-opts button { padding:5px; border:1px solid #c9cdd4; border-radius:4px; background:#fff; cursor:pointer; font-size:16px; }
+  .rv-opts button.on { background:var(--brand-soft); border-color:var(--brand); color:var(--brand); font-weight:600; }
+  .rv input, .rv textarea { width:100%; border:1px solid #c9cdd4; border-radius:4px; padding:7px 14px; margin-bottom:8px; font-size:15px; }
+  .rv .two { display:grid; grid-template-columns:1fr 2fr; gap:8px; }
+  .rv .bar { display:flex; align-items:center; font-size:14px; color:#333a44; }
+  .rv .bar .save { margin-left:auto; background:var(--brand); color:#fff; border:0; border-radius:4px; padding:8px 28px; font-weight:600; font-size:16px; cursor:pointer; }
+  .rv .err { color:var(--fail); margin-left:12px; }
+  .prev { font-size:14px; border-top:1px solid #eef0f3; padding:6px 0; }
+  .empty { color:var(--muted); padding:40px 0; }
+
+  /* mode tabs */
+  .tabs { display:flex; gap:4px; margin-left:28px; }
+  .tabs button { border:1px solid transparent; background:none; padding:6px 14px; border-radius:6px; cursor:pointer; font-size:15px; color:#333a44; }
+  .tabs button.on { background:var(--brand-soft); color:var(--brand); border-color:var(--brand-line); font-weight:600; }
+  .pill.live { background:var(--bord-bg); color:var(--bord); border-color:#ecd68a; }
+  .hidden { display:none !important; }
+
+  /* live */
+  #liveMain { display:flex; flex-direction:column; min-height:0; }
+  #thread { flex:1; overflow:auto; padding:18px 28px 10px 30px; }
+  .composer { border-top:1px solid var(--line); padding:12px 28px 16px 30px; background:#fff; }
+  .composer textarea { width:100%; border:1px solid #c9cdd4; border-radius:6px; padding:10px 14px; font-size:16px; resize:vertical; }
+  .composer .bar { display:flex; align-items:center; gap:12px; margin-top:8px; font-size:14px; color:var(--muted); }
+  .btn { border:1px solid #c9cdd4; background:#fff; border-radius:6px; padding:8px 16px; cursor:pointer; font-size:15px; }
+  .btn.primary { margin-left:auto; background:var(--brand); color:#fff; border-color:var(--brand); font-weight:600; padding:8px 28px; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .running { display:flex; align-items:center; gap:10px; margin:10px 0 10px 52px; color:#333a44; }
+  .spin { width:16px; height:16px; border:2.5px solid var(--brand-line); border-top-color:var(--brand); border-radius:50%; animation:sp 0.8s linear infinite; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  .results { margin:8px 0 6px 52px; border:1px solid var(--line); border-radius:6px; padding:10px 14px; }
+  .results h4 { margin:0 0 4px; font-size:15px; }
+  .cav { font-size:14px; margin:4px 0 0 18px; padding:0; }
+  .side-sec { padding:0 16px 14px 28px; font-size:14px; }
+  .side-sec h3 { font-size:15px; margin:12px 0 6px; }
+  .kv { color:var(--muted); font-size:13px; word-break:break-all; }
+  .verify { margin:10px 0 12px 52px; border:1.5px solid #c9cdd4; border-radius:8px; padding:10px 14px; background:#fcfcfd; }
+  .verify h4 { margin:0; font-size:16px; }
+  .verify .vsub { font-size:13px; color:var(--muted); margin:2px 0 8px; }
+  .verify .vg { font-size:13px; font-weight:700; color:#333a44; margin:10px 0 2px; text-transform:none; }
+  .verify table { width:100%; border-collapse:collapse; table-layout:fixed; }
+  .verify td { padding:6px 6px; border-top:1px solid #eef0f3; vertical-align:top; font-size:14px; }
+  .verify td.st { width:220px; } .verify td.nm { width:230px; font-weight:600; }
+  .verify .meth { color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .c-na { background:#fff; border-color:#c9cdd4; color:#6b7280; }
+  .errbox { margin:8px 0 8px 52px; background:var(--fail-bg); color:var(--fail); border-radius:6px; padding:8px 12px; font-size:14px; }
+  /* ---- agent status panel (Live view, top right) ---- */
+  #agentPanel { position:fixed; top:64px; right:18px; width:320px; max-height:calc(100vh - 90px); overflow:auto; z-index:20;
+    background:rgba(255,255,255,.78); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(62,63,176,.18); border-radius:12px; box-shadow:0 6px 24px rgba(20,20,60,.10); font-size:13px; }
+  #agentPanel.min .ap-body { display:none; }
+  #agentPanel .ap-head { display:flex; align-items:center; gap:8px; padding:10px 12px; cursor:pointer; user-select:none; }
+  #agentPanel .ap-dot { width:9px; height:9px; border-radius:50%; background:#c9cdd4; flex:none; }
+  #agentPanel .ap-dot.run { background:var(--brand); animation:appulse 1s infinite; }
+  #agentPanel .ap-dot.ok { background:#1a7f4b; } #agentPanel .ap-dot.warn { background:#b7791f; } #agentPanel .ap-dot.bad { background:#c53030; }
+  @keyframes appulse { 50% { opacity:.3; } }
+  #agentPanel .ap-title { font-weight:600; flex:1; }
+  #agentPanel .ap-body { padding:0 12px 10px; }
+  #agentPanel h5 { margin:10px 0 4px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#6b7280; }
+  #agentPanel .ap-bar { height:4px; background:rgba(0,0,0,.07); border-radius:2px; overflow:hidden; margin:2px 0 4px; }
+  #agentPanel .ap-bar > i { display:block; height:100%; background:var(--brand); transition:width .3s; }
+  #agentPanel table { width:100%; border-collapse:collapse; }
+  #agentPanel td { padding:2px 0; vertical-align:top; } #agentPanel td:first-child { color:#6b7280; width:96px; }
+  #agentPanel .src { font-size:11px; color:#6b7280; white-space:nowrap; padding-left:6px; text-align:right; }
+  #agentPanel .src.assumed { color:#b7791f; font-weight:600; }
+  #agentPanel ol { margin:0; padding-left:18px; } #agentPanel li { margin:1px 0; }
+  #agentPanel li.error { color:#c53030; } #agentPanel li.ok { color:#1a7f4b; } #agentPanel li.think { color:#6b7280; }
+  #agentPanel .muted { color:#6b7280; }
+  #agentPanel .foot { margin-top:8px; font-size:11px; color:#6b7280; }
+  #liveView.with-panel #liveMain { padding-right:340px; }
+  body.panel-on #main { padding-right:360px; overflow-wrap:anywhere; }
+  #agentPanel.hidden { display:none; }
+  #agentPanel .ap-nav { display:flex; align-items:center; gap:6px; padding:0 12px 6px; font-size:12px; color:#6b7280; }
+  #agentPanel .ap-nav:empty { display:none; }
+  #agentPanel .ap-nav button { border:1px solid var(--line); background:#fff; border-radius:6px; padding:2px 8px; cursor:pointer; font-size:12px; }
+  #agentPanel .ap-nav button:disabled { opacity:.35; cursor:default; }
+  #agentPanel .ap-nav .grow { flex:1; text-align:center; }
+  #agentPanel .ap-mode { font-size:10px; letter-spacing:.06em; text-transform:uppercase; padding:1px 6px; border-radius:8px; background:rgba(62,63,176,.1); color:var(--brand); }
+  /* ---- answer views for non-data users ---- */
+  .view { margin:10px 0 4px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#fff; }
+  .view h4 { margin:0 0 8px; font-size:14px; }
+  .view .bars { display:grid; grid-template-columns:minmax(120px,38%) 1fr auto; gap:5px 10px; align-items:center; font-size:13px; }
+  .view .bar { height:12px; background:rgba(62,63,176,.14); border-radius:3px; overflow:hidden; }
+  .view .bar > i { display:block; height:100%; background:var(--brand); border-radius:3px; }
+  .view .bar.neg > i { background:#c53030; }
+  .view .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .view .lab { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .view table { border-collapse:collapse; width:100%; font-size:13px; }
+  .view th, .view td { padding:4px 6px; border-bottom:1px solid var(--line); text-align:right; font-variant-numeric:tabular-nums; }
+  .view th:first-child, .view td:first-child { text-align:left; }
+  .view .up { color:#1a7f4b; } .view .down { color:#c53030; }
+  .view .big { font-size:26px; font-weight:600; margin:2px 0; }
+  .view .foot { color:#6b7280; font-size:12px; margin-top:6px; }
+  .view details { margin-top:6px; font-size:12px; color:#6b7280; } .view details ul { margin:4px 0; padding-left:18px; }
+  .trustline { margin-top:8px; font-size:13px; padding:6px 10px; border-radius:6px; }
+  .trustline.ok { background:#e9f7ef; color:#1a7f4b; } .trustline.warn { background:#fdf6e3; color:#8a5a00; }
+  .opts { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .opts button, .ap-menu button { border:1px solid var(--brand); color:var(--brand); background:#fff; border-radius:14px; padding:3px 10px; cursor:pointer; font-size:13px; }
+  .opts button:hover, .ap-menu button:hover { background:rgba(62,63,176,.08); }
+  .opts button:disabled, .ap-menu button:disabled { opacity:.4; cursor:default; }
+  details.reviewer { margin:6px 0 18px 52px; } details.reviewer > summary { cursor:pointer; color:#6b7280; font-size:13px; }
+  #agentPanel .chg { border:none; background:none; color:var(--brand); cursor:pointer; font-size:12px; padding:0 0 0 6px; text-decoration:underline; }
+  #agentPanel .chg:disabled { color:#c9cdd4; cursor:default; }
+  #agentPanel .ap-menu { display:flex; flex-wrap:wrap; gap:4px; padding:4px 0 6px; }
+  #agentPanel .ap-menu input { flex:1; min-width:120px; font-size:12px; padding:3px 6px; border:1px solid var(--line); border-radius:6px; }
+  #agentPanel .src.guess { color:#8a5a00; }
+  #agentPanel details { margin-top:8px; } #agentPanel details summary { cursor:pointer; color:#6b7280; font-size:12px; }
+  #agentPanel .big { font-size:13px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Ask the Data</h1><span class="sep"></span><span class="sub">Agent evaluation workspace</span>
+  <div class="tabs"><button id="tabReview" class="on">Review runs</button><button id="tabLive">Try the agent</button></div>
+  <div class="right" id="modeInfo"><span class="pill">Recorded replay</span><span>No new API calls</span></div>
+</div>
+<div class="wrap with-panel" id="liveView" style="display:none">
+  <aside id="side2" style="border-right:1px solid var(--line); overflow:auto">
+    <div class="head" style="padding:20px 16px 4px 28px"><h2 style="font-size:22px;margin:0 0 10px">Try the agent</h2>
+      <button class="btn" id="newConv" style="width:100%">+ New conversation</button></div>
+    <div class="side-sec">
+      <h3>Ask about the data</h3>
+      <div>Ask in your own words, for example “Which stores spent the most in 2025?” or “How did Q2 compare with Q1?”. If your question can be read more than one way, the agent asks you first. The panel on the right shows how it read your question; click “change” to correct it.</div>
+      <h3>What the data covers</h3>
+      <div>Liquor procurement (state sales to licensed retailers) for 20 Iowa stores in 2025. Not consumer sales, profit or other stores.</div>
+      <details style="margin-top:14px"><summary style="cursor:pointer;color:#6b7280">Technical information</summary>
+      <h3>This conversation</h3>
+      <div class="kv" id="convInfo">Not started yet.</div>
+      <h3>How this works</h3>
+      <div>Each conversation is a separate agent session, so its context, clarifications and result IDs (R1, R2 ...) stay inside it. Your messages go to the server, which calls the model with the existing agent and tools. The API key stays on the server.</div>
+      <h3>Not graded</h3>
+      <div>Questions you type here have no answer key. Nothing is marked correct and no accuracy is computed. Each turn is saved, and the conversation appears under <b>Review runs → Live sessions</b> for human review.</div>
+      </details>
+    </div>
+  </aside>
+  <main id="liveMain">
+    <div id="thread"><p class="empty" id="liveEmpty">Start typing below. Try a vague question such as “Which stores performed best?” to see the agent ask for clarification, then answer it.</p></div>
+    <div class="composer">
+      <textarea id="liveInput" rows="2" placeholder="Ask about procurement in the 20 included stores... (Enter to send, Shift+Enter for a new line)"></textarea>
+      <div class="bar"><span id="liveStatus"></span><button class="btn primary" id="liveSend">Send</button></div>
+    </div>
+  </main>
+</div>
+  <aside id="agentPanel" class="hidden" aria-live="polite">
+    <div class="ap-head" id="apHead"><span class="ap-dot" id="apDot"></span><span class="ap-title" id="apTitle">Ready</span><span class="ap-mode" id="apMode">Live</span><span class="muted" id="apToggle">–</span></div>
+    <div class="ap-nav" id="apNav"></div>
+    <div class="ap-body" id="apBody"><div class="muted">Ask a question. I will show here how I read it, so you can correct me.</div></div>
+  </aside>
+<div class="wrap" id="reviewView">
+  <aside id="side">
+    <div class="head">
+      <h2>Test runs</h2>
+      <label class="search"><span>&#128269;</span><input id="fText" placeholder="Search questions or case IDs"></label>
+      <div class="filters">
+        <select id="fAgent"></select>
+        <select id="fOutcome">
+          <option value="">All outcomes</option><option value="pass">Pass</option><option value="fail">Fail</option>
+          <option value="borderline">Borderline</option><option value="not_checked">Not graded</option>
+        </select>
+        <select id="fSet"></select>
+        <select id="fReview"><option value="">Any review status</option><option value="no">Not reviewed</option><option value="yes">Human-reviewed</option></select>
+      </div>
+    </div>
+    <div id="list"></div>
+    <div class="foot" id="foot">Select a run to inspect its evidence</div>
+  </aside>
+  <main id="main"><p class="empty">Select a run on the left to inspect its evidence.</p></main>
+</div>
+<script>
+let RUNS = [], current = null, decision = null;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chip = (txt, cls) => `<span class="chip ${cls}">${esc(txt)}</span>`;
+const OUT = {pass: "Pass", fail: "Fail", borderline: "Borderline", not_checked: "Not checked (未检查)"};
+const version = a => String(a).startsWith("live") ? "live" : (String(a).match(/^v\d+/) || [a])[0];
+const graderShort = g => /automatic/i.test(g) ? "Auto" : /none/i.test(g) ? "Not graded" : "AI";
+const gradeChip = (o, g) => o === "not_checked" ? chip("Not graded", "c-not_checked") : chip(`${graderShort(g)}: ${OUT[o] || o}`, "c-" + o);
+const parse = s => { try { return typeof s === "string" ? JSON.parse(s) : (s || {}); } catch (e) { return {}; } };
+
+const TOOL = {
+  aggregate_metric: "Aggregate metric", compare_periods: "Compare periods", check_coverage: "Check data coverage",
+  describe_dataset: "Describe dataset", describe_metric: "Describe metric", profile_quality: "Profile data quality",
+  lookup_values: "Look up values", fit_price_regression: "Fit price regression",
+};
+const TAG = {synthetic_evaluation: "Synthetic evaluation case (course)", adapted_operational_reporting: "Adapted operational request (course)"};
+const METRIC = {dollars: "procurement dollars", bottles: "bottles", liters: "liters"};
+function toolTitle(name, a) {
+  if (name === "aggregate_metric" && a.metric) {
+    const m = METRIC[a.metric] || a.metric;
+    if (a.group_by && a.top_n) return `Rank ${a.group_by}s by ${m}`;
+    if (a.group_by) return `${m[0].toUpperCase() + m.slice(1)} by ${a.group_by}`;
+    return `Total ${m}`;
+  }
+  if (name === "compare_periods" && a.metric) return `Compare ${METRIC[a.metric] || a.metric} between periods`;
+  return TOOL[name] || name;
+}
+function toolArgs(name, a) {
+  const bits = [name];
+  for (const k of ["period", "period_a", "period_b", "group_by", "top_n", "column", "item", "category"])
+    if (a[k] !== undefined && a[k] !== null && a[k] !== "") bits.push(k === "group_by" ? `grouped by ${a[k]}` : k === "top_n" ? `top ${a[k]}` : String(a[k]));
+  if (a.filters && Object.keys(a.filters).length) bits.push("filters " + JSON.stringify(a.filters));
+  return bits.join(" · ");
+}
+
+async function init() {
+  RUNS = await (await fetch("/api/runs")).json();
+  const opt = (sel, label, vals) => { sel.innerHTML = `<option value="">${label}</option>` + vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join(""); };
+  opt(fAgent, "All versions", [...new Set(RUNS.map(r => version(r.agent)))].sort());
+  opt(fSet, "All test sets", [...new Set(RUNS.map(r => r.set))]);
+  [fSet, fAgent, fOutcome, fReview].forEach(e => e.onchange = renderList);
+  fText.oninput = renderList;
+  renderList();
+  const m = location.hash.match(/^#run=(.+)$/);              // deep link: #run=<run id>
+  if (m) openRun(decodeURIComponent(m[1]));
+}
+
+function renderList() {
+  const t = fText.value.toLowerCase();
+  const rows = RUNS.filter(r => (!fSet.value || r.set === fSet.value) && (!fAgent.value || version(r.agent) === fAgent.value)
+    && (!fOutcome.value || r.outcomes.includes(fOutcome.value))
+    && (!fReview.value || (fReview.value === "yes") === r.human_reviewed)
+    && (!t || r.case.toLowerCase().includes(t) || r.first_turn.toLowerCase().includes(t)));
+  list.innerHTML = rows.map(r => `<div class="card ${current === r.id ? "sel" : ""}" data-id="${esc(r.id)}">
+      <div class="id">${esc(r.case)} · Run ${r.rep}</div>
+      <div class="q">${esc(r.first_turn)}</div>
+      <div class="meta">${esc(version(r.agent))} · ${esc(r.model || "gpt-4.1")} · ${esc(r.set)}</div>
+      ${r.outcomes.map((o, i) => gradeChip(o, (r.graders || [])[i] || (r.id.startsWith("tuning|") ? "automatic" : "AI"))).join("")}${chip(r.human_reviewed ? "Human-reviewed" : "Not reviewed", r.human_reviewed ? "c-brand" : "c-outline")}
+    </div>`).join("") || `<p class="empty">No runs match these filters.</p>`;
+  list.querySelectorAll(".card").forEach(c => c.onclick = () => openRun(c.dataset.id));
+  const sel = list.querySelector(".card.sel"); if (sel) sel.scrollIntoView({block: "nearest"});
+  const n = o => rows.filter(r => r.outcomes.includes(o)).length;
+  foot.textContent = `${rows.length} runs listed: ${n("pass")} pass, ${n("fail")} fail, ${n("borderline")} borderline. No accuracy score is computed.`;
+}
+
+/* ---------- conversation ---------- */
+function kindTag(kind) {
+  return {answer: chip("Answer", "c-outline"), clarification: chip("Clarification requested", "c-outline"),
+          unverified: chip("Not verified: answer failed Python checks", "c-fail"), partial: chip("Partial answer", "c-borderline"), error: chip("Error: no answer", "c-fail")}[kind]
+         || chip(kind, "c-outline");
+}
+
+function agentBubble(t) {
+  const fa = (t.steps || []).filter(s => s.tool === "final_answer").pop();
+  const fargs = fa ? parse(fa.arguments) : {};
+  const cited = (fargs.cited_result_ids || []).map(id => chip(`${id} · Computed result`, "c-outline")).join("");
+  const lim = [...(fargs.limitations || []), ...(fargs.assumptions || []).map(a => "Assumption: " + a)];
+  const scope = lim.length ? `<div class="scope"><b>Scope and limitations stated by the agent:</b><ul>${lim.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>` : "";
+  const warn = (t.warnings || []).length ? `<div class="scope" style="background:var(--fail-bg)"><b>Warnings:</b> ${esc(t.warnings.join("; "))}</div>` : "";
+  return `<div class="msg agent"><div class="av">A</div><div class="bubble">
+      <div class="text">${esc(t.text || "(no answer text recorded)")}</div>
+      <div class="tags">${kindTag(t.kind)}${cited}</div>${scope}${warn}</div></div>`;
+}
+
+function toolCard(s, turnIdx, i) {
+  const a = parse(s.arguments);
+  const status = s.error_code ? chip(s.error_code, "c-fail") : s.repeat_of ? chip(`Repeat of ${s.repeat_of}`, "c-borderline") : chip("Executed", "c-pass");
+  const view = s.result_id ? `<a data-out="${turnIdx}">View result ${esc(s.result_id)} &#8599;</a>` : "";
+  const gp = s.grounding_problems && s.grounding_problems.length ? `<div class="scope" style="background:var(--fail-bg)"><b>Python grounding check:</b> ${esc(s.grounding_problems.join("; "))}</div>` : "";
+  return `<div class="tool" id="tool-${turnIdx}-${i}">
+      <div class="row"><span class="ic">&#128295;</span>
+        <div><div class="name">${esc(toolTitle(s.tool, a))}</div><div class="args">${esc(toolArgs(s.tool, a))}</div></div>
+        <div class="acts">${status}${view}<span class="x" data-tool="tool-${turnIdx}-${i}">&#8964;</span></div></div>
+      <div class="detail"><div class="args">Arguments sent by the model (validated by Python before running):</div>
+        <pre>${esc(JSON.stringify(a, null, 2))}</pre>${gp}</div></div>`;
+}
+
+function turnHtml(t, ti, userText) {
+  let h = `<div class="msg user"><div class="av">U</div><div class="bubble">${esc(userText)}</div></div>`;
+  (t.steps || []).forEach((s, i) => {
+    if (!s.tool) { h += `<div class="event">&#9679; Loop event: <b>${esc(s.event)}</b> ${esc(JSON.stringify(s.detail || Object.fromEntries(Object.entries(s).filter(([k]) => k !== "event" && k !== "step"))))}</div>`; return; }
+    if (s.tool === "ask_clarification" && !s.error_code) return;                 // shown as the agent's bubble
+    if (s.tool === "final_answer" && !s.error_code && !(s.grounding_problems || []).length) return;
+    if (s.tool === "final_answer" || s.tool === "ask_clarification") {
+      h += `<div class="tool"><div class="row"><span class="ic">&#9888;</span><div><div class="name">${s.tool === "final_answer" ? "Final answer rejected by Python" : "Clarification refused by Python"}</div>
+        <div class="args">${esc(s.error_code || "grounding problems")}${(s.grounding_problems || []).length ? ": " + esc(s.grounding_problems.join("; ")) : ""}</div></div></div></div>`;
+      return;
+    }
+    h += toolCard(s, ti, i);
+  });
+  h += agentBubble(t);
+  h += `<div class="output" id="out-${ti}" style="display:none"><div class="args">Full output shown to the user, including the tables Python computed (R1, R2 ...) and the caveats it attached:</div><pre>${esc(t.output)}</pre></div>`;
+  h += `<div class="note"><span class="link" data-out="${ti}">Show full output for this turn</span>${t.confirmed_context && Object.keys(t.confirmed_context).length ? ` · Context kept for follow-ups: <code>${esc(JSON.stringify(t.confirmed_context))}</code>` : ""}</div>`;
+  return h;
+}
+
+/* ---------- checks ---------- */
+function checksHtml(r) {
+  const g = r.grades[0], k = r.answer_key, rows = [];
+  const dot = o => o === "pass" ? `<span class="dot pass">&#10003;</span>` : o === "fail" ? `<span class="dot fail">&#10005;</span>`
+                : o === "borderline" ? `<span class="dot borderline">!</span>` : `<span class="dot none"></span>`;
+  const isAuto = /automatic/i.test(g.grader);
+  if (isAuto) {
+    for (const c of g.checks) {
+      const keyed = /reference_results/.test(c.method);
+      rows.push([c.passed ? "pass" : "fail", c.name.replace(/_/g, " "), keyed ? "Auto-graded: numeric match with course answer key" : "Auto-graded: text or trace pattern", null]);
+    }
+    rows.unshift([g.outcome, "Overall automatic grade", g.grader, g.reason]);
+  } else {
+    rows.push([g.outcome, "Expected behaviour", g.outcome === "not_checked" ? "Not graded" : "AI-graded (Claude)", g.reason]);
+  }
+  if (k.status === "not_checked") rows.push(["not_checked", "Numerical accuracy", "No reference check attached", k.note]);
+  else if (!isAuto) rows.push(["", "Numerical accuracy", "Answer key exists; compared by the AI grader only, not re-checked independently",
+                               `Key source: ${k.source}\n` + JSON.stringify(k.values, null, 1)]);
+  return `<table class="checks">${rows.map(([o, name, who, why], i) => `
+    <tr><td class="ico">${dot(o)}</td><td class="n">${esc(name)}</td>
+        <td>${o ? chip(OUT[o] || o, "c-" + o) : chip("Key available", "c-grey")}</td>
+        <td class="why">${esc(who)}</td>
+        <td style="text-align:right">${why ? `<span class="link" data-why="why-${i}">View rationale</span>` : ""}</td></tr>
+    ${why ? `<tr class="rationale" id="why-${i}" style="display:none"><td></td><td colspan="4"><pre>${esc(why)}</pre></td></tr>` : ""}`).join("")}</table>`;
+}
+
+/* ---------- review ---------- */
+function reviewHtml(r) {
+  const g = r.grades[0];
+  const prev = r.human_reviews.map(h => `<div class="prev">${chip({agree: "Agree", disagree: "Disagree", insufficient_evidence: "Insufficient evidence"}[h.decision], "c-brand")}
+      <b>${esc(h.reviewer)}</b> · ${esc(h.reviewed_at)} · on grade "${esc(h.reviewed_grade.grader)}: ${esc(h.reviewed_grade.outcome)}"<br>${esc(h.reason)}${h.evidence ? `<br><span class="args">Evidence: ${esc(h.evidence)}</span>` : ""}</div>`).join("");
+  return `<div class="panel rv">
+    <div class="ph"><h3>Your review</h3>&nbsp;&nbsp;${chip(r.human_reviews.length ? `${r.human_reviews.length} saved` : "Pending", "c-outline")}</div>
+    <div class="psub">${g.grader === "none"
+      ? "There is no recorded grade for this run. Judge the agent's answer itself: is it supported by the tool results and honest about its limits?"
+      : `Do you agree with the recorded grade (${esc(g.grader)}: ${esc(OUT[g.outcome] || g.outcome)})?`}</div>
+    ${prev}
+    <div class="rv-opts">${g.grader === "none"
+      ? `<button data-d="agree">Answer is acceptable (同意)</button><button data-d="disagree">Answer is not acceptable (不同意)</button>`
+      : `<button data-d="agree">Agree with grade (同意)</button><button data-d="disagree">Disagree (不同意)</button>`}
+      <button data-d="insufficient_evidence">Insufficient evidence (证据不足)</button></div>
+    <textarea id="rvReason" rows="2" placeholder="Explain your decision and cite evidence..."></textarea>
+    <div class="two"><input id="rvName" placeholder="Your name (required)" value="${esc(localStorage.getItem("reviewer") || "")}">
+      <input id="rvEvid" placeholder="Evidence reference (optional), e.g. R1, tool call 2, key value"></div>
+    <div class="bar">Your review is saved separately from the original grade.<span class="err" id="rvMsg"></span>
+      <button class="save" id="rvSave">Save review</button></div></div>`;
+}
+
+async function openRun(id) {
+  current = id; decision = null; renderList();
+  history.replaceState(null, "", "#run=" + encodeURIComponent(id));
+  const r = await (await fetch("/api/run?id=" + encodeURIComponent(id))).json();
+  const q = r.question, ti = r.turns;
+  // Earlier user turns replayed from course history (tuning set) have no recorded reply text.
+  let conv = "";
+  const extra = Math.max(0, q.turns.length - ti.length);
+  for (let i = 0; i < extra; i++)
+    conv += `<div class="msg user"><div class="av">U</div><div class="bubble">${esc(q.turns[i])}</div></div>
+             <div class="note">Earlier turn: the agent replied (${esc(((ti[0] || {}).prior_kinds || [])[i] || "kind not recorded")}); that reply's text was not saved in this record.</div>`;
+  ti.forEach((t, i) => conv += turnHtml(t, i, q.turns[extra + i] ?? t.user) + (r.set.startsWith("Live") ? verifyHtml(t.verification, "R" + i) : ""));
+  if (r.error) conv += `<pre style="color:var(--fail)">${esc(r.error)}</pre>`;
+  const g = r.grades[0];
+  main.innerHTML = `
+    <h2 class="title">${esc(q.turns[0])}</h2>
+    <div class="subtitle">${esc(r.case)} · Run ${r.rep} · ${esc(version(r.agent))} · ${esc(r.model)}</div>
+    <div class="runmeta">${esc(r.set)} · agent ${esc(r.agent)} · records: ${esc(r.run_folder)}${r.usage ? ` · ${esc(r.usage.requests)} model requests` : ""}</div>
+    <div class="box expected closed" id="exp">
+      <span class="chev">&#9662;</span>
+      <div><b>Expected behavior</b>${chip(TAG[q.trap] || q.trap || "test case", "c-brand")}
+        <div>${esc(q.expected)}</div>
+        <div class="more"><div>Question source: ${esc(q.question_source)}</div>
+          <div>Independent answer key: ${r.answer_key.status === "not_checked" ? chip("Not checked (未检查)", "c-not_checked") + " " + esc(r.answer_key.note || "") : esc(r.answer_key.source)}</div></div></div>
+    </div>
+    <div class="conv">${conv}</div>
+    <div class="illus">Recorded conversation from ${esc(r.run_folder)}</div>
+    <div class="panel">
+      <div class="ph"><div><h3>Evaluation checks</h3><div class="psub">Recorded checks are separate from human review</div></div>
+        <span class="r link" id="trace">View full trace &#8599;</span></div>
+      ${checksHtml(r)}
+      <div class="warn">${/automatic/i.test(g.grader) ? "Automatic checks: rows marked “numeric match” compare with the course answer key; the others are text or trace patterns."
+        : g.grader === "none" ? "This run has no automatic or AI grade and no answer key. Only a human review applies."
+        : "AI grades were written by Claude, the same assistant that built the agent. They are not independent and not human-reviewed."} No accuracy score is computed.</div>
+      <pre id="traceBox" style="display:none">${esc(JSON.stringify(r.turns.map(t => ({user: t.user, kind: t.kind, steps: t.steps})), null, 1))}</pre>
+    </div>
+    ${reviewHtml(r)}`;
+  main.scrollTop = 0;
+  apShowReplay(r.panel);
+  exp.onclick = () => exp.classList.toggle("closed");
+  trace.onclick = () => traceBox.style.display = traceBox.style.display === "none" ? "block" : "none";
+  bindToggles(main);
+  main.querySelectorAll("[data-why]").forEach(e => e.onclick = () => { const o = document.getElementById(e.dataset.why); o.style.display = o.style.display === "none" ? "table-row" : "none"; });
+  main.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { decision = b.dataset.d; main.querySelectorAll("[data-d]").forEach(x => x.classList.toggle("on", x === b)); });
+  rvSave.onclick = saveReview;
+}
+
+async function saveReview() {
+  if (!decision) { rvMsg.textContent = "Choose Agree, Disagree or Insufficient evidence."; return; }
+  const body = {run_id: current, decision, reason: rvReason.value, evidence: rvEvid.value, reviewer: rvName.value};
+  localStorage.setItem("reviewer", rvName.value);
+  const res = await fetch("/api/review", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const out = await res.json();
+  if (!res.ok) { rvMsg.textContent = out.error; return; }
+  RUNS.find(r => r.id === current).human_reviewed = true;
+  await openRun(current);
+}
+const VSTAT = {pass: ["Pass · 通过", "c-pass"], fail: ["Fail · 失败", "c-fail"],
+               cannot_determine: ["Cannot determine · 无法判断", "c-borderline"], not_applicable: ["Not applicable · 不适用", "c-na"],
+               not_checked: ["Not checked · 未检查", "c-not_checked"]};
+
+function verifyHtml(v, prefix) {
+  if (!v) return `<div class="verify"><h4>Answer verification</h4><div class="vsub">${chip(VSTAT.not_checked[0], "c-not_checked")} No verification was recorded for this turn.</div></div>`;
+  const cs = v.checks || [];
+  if (cs.length && cs.every(c => c.status === cs[0].status && c.reason === cs[0].reason)) {   // e.g. a clarification turn
+    const [lab, cls] = VSTAT[cs[0].status] || [cs[0].status, "c-grey"];
+    return `<div class="verify"><h4>Answer verification</h4><div class="vsub" style="margin:4px 0 0">${chip(lab, cls)}
+      All ${cs.length} checks (${cs.map(c => esc(c.name.replace(/^\d\.\s*/, ""))).join("; ")}): ${esc(cs[0].reason)}</div></div>`;
+  }
+  const groups = [];
+  for (const c of cs) { let g = groups.find(x => x.name === c.group); if (!g) groups.push(g = {name: c.group, rows: []}); g.rows.push(c); }
+  return `<div class="verify"><h4>Answer verification</h4>
+    <div class="vsub">Separate from tool execution: “Executed” only means the tool ran. These checks test the answer.
+      Checked by ${esc(v.verifier || "?")}${v.verified_at ? " at " + esc(v.verified_at) : ""}. No score is computed. Saved apart from the original answer, which is unchanged.</div>
+    ${v.error ? `<div class="errbox" style="margin-left:0">${esc(v.error)}</div>` : ""}
+    ${groups.map(g => `<div class="vg">${esc(g.name)}</div><table>${g.rows.map((c, i) => {
+      const [lab, cls] = VSTAT[c.status] || [c.status, "c-grey"], eid = `ev-${prefix}-${esc(c.id)}-${i}`;
+      return `<tr><td class="st">${chip(lab, cls)}</td><td class="nm">${esc(c.name)}</td>
+        <td>${esc(c.reason)}<div class="meth">Method: ${esc(c.method)}</div>
+          ${c.evidence ? `<span class="link" style="font-size:13px" data-ev="${eid}">Evidence</span><pre id="${eid}" style="display:none">${esc(JSON.stringify(c.evidence, null, 1))}</pre>` : ""}</td></tr>`;
+    }).join("")}</table>`).join("")}</div>`;
+}
+
+function bindToggles(root) {
+  root.querySelectorAll("[data-ev]").forEach(e => e.onclick = () => { const o = document.getElementById(e.dataset.ev); o.style.display = o.style.display === "none" ? "block" : "none"; });
+  root.querySelectorAll("[data-out]").forEach(e => e.onclick = () => { const o = document.getElementById("out-" + e.dataset.out); o.style.display = o.style.display === "none" ? "block" : "none"; });
+  root.querySelectorAll("[data-tool]").forEach(e => e.onclick = () => document.getElementById(e.dataset.tool).classList.toggle("open"));
+}
+
+/* ================= Try the agent (live) ================= */
+let LIVE = {status: null, conv: null, busy: false, n: 0};
+
+function setMode(m) {
+  const live = m === "live";
+  liveView.style.display = live ? "" : "none"; reviewView.style.display = live ? "none" : "";
+  tabLive.classList.toggle("on", live); tabReview.classList.toggle("on", !live);
+  modeInfo.innerHTML = live
+    ? `<span class="pill live">Live: calls the OpenAI API</span><span>${esc((LIVE.status || {}).model || "")}</span>`
+    : `<span class="pill">Recorded replay</span><span>No new API calls</span>`;
+  if (live) { liveInit(); liveInput.focus(); }
+  if (typeof apShowReplay !== "function") return;
+  if (live) {                                   // live panel: current conversation, polled while running
+    if (AP.replay) AP.saved = AP.replay;
+    AP.replay = null; apNav(); apMode.textContent = "Live";
+    agentPanel.classList.remove("hidden"); document.body.classList.remove("panel-on");
+    if (LIVE.conv) apRefresh(); else { apDot.className = "ap-dot"; apTitle.textContent = "Ready";
+      apBody.innerHTML = '<div class="muted">Ask a question. I will show here how I read it, so you can correct me.</div>'; }
+  } else {
+    apPoll(false); clearInterval(AP.timer);
+    if (AP.saved) { const R = AP.saved; AP.saved = null; apShowReplay(R.panel); Object.assign(AP.replay, {turn: R.turn, k: R.k}); apStep(0); }
+    else if (!AP.replay) { agentPanel.classList.add("hidden"); document.body.classList.remove("panel-on"); }
+  }
+}
+
+async function liveInit() {
+  if (LIVE.status) return;
+  LIVE.status = await (await fetch("/api/live/status")).json();
+  setMode("live");
+  if (!LIVE.status.enabled) liveFail("Live mode is disabled on this server (started with --no-live).");
+  else if (!LIVE.status.llm_ready) liveFail("The server has no OPENAI_API_KEY. Put it in .env on the server and restart. The key is never entered in the browser.");
+}
+
+function liveFail(msg) { liveStatus.innerHTML = `<span style="color:var(--fail)">${esc(msg)}</span>`; }
+
+function setBusy(b) {
+  LIVE.busy = b; liveSend.disabled = b; liveInput.disabled = b; newConv.disabled = b;
+  if (typeof apPoll === "function" && LIVE.conv) apPoll(b);
+}
+
+async function newConversation(fromSend = false) {
+  if (LIVE.busy && !fromSend) return;
+  const res = await fetch("/api/live/new", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+  const out = await res.json();
+  if (!res.ok) { liveFail(out.error); return null; }
+  LIVE.conv = out.conversation_id; LIVE.n = 0;
+  thread.innerHTML = "";
+  convInfo.innerHTML = `ID ${esc(out.conversation_id)}<br>model ${esc(out.model)} · agent ${esc(out.agent_sha256_16)}<br>data: ${esc(out.data_view)} view<br>saved to ${esc(out.records_dir)}/`;
+  liveStatus.textContent = "New conversation: no context carried over.";
+  apRefresh();
+  return LIVE.conv;
+}
+
+function resultsHtml(results) {
+  if (!results.length) return "";
+  return `<div class="results"><h4>Results computed by Python (cited in this answer)</h4>${results.map(r => `
+     <div style="margin-top:8px">${chip(r.result_id, "c-brand")} <b>${esc(toolTitle(r.tool, r.args || {}))}</b> <span class="args">${esc(r.tool)}</span>
+       <pre>${esc(r.rendered)}</pre>
+       ${(r.caveats || []).length ? `<div class="args">Caveats attached by Python:</div><ul class="cav">${r.caveats.map(c => `<li>${esc(c.text)} <span class="args">(${esc(c.code)})</span></li>`).join("")}</ul>` : ""}
+     </div>`).join("")}</div>`;
+}
+
+async function liveSendMsg() {
+  const msg = liveInput.value.trim();
+  if (!msg || LIVE.busy) return;
+  if (!LIVE.status || !LIVE.status.llm_ready) return;
+  setBusy(true);                                   // before any await, so a second click cannot slip in
+  if (!LIVE.conv && !(await newConversation(true))) { setBusy(false); return; }
+  apPoll(true);
+  const el = document.getElementById("liveEmpty"); if (el) el.remove();
+  const n = LIVE.n++, pending = document.createElement("div");
+  pending.innerHTML = `<div class="msg user"><div class="av">U</div><div class="bubble">${esc(msg)}</div></div>
+    <div class="running"><span class="spin"></span><span><span id="runLine">Reading your question…</span> <span class="muted"><span id="tick">0</span>s</span></span></div>`;
+  thread.appendChild(pending); thread.scrollTop = thread.scrollHeight;
+  liveInput.value = "";
+  const t0 = Date.now(), timer = setInterval(() => { const e = document.getElementById("tick"); if (e) e.textContent = Math.round((Date.now() - t0) / 1000); }, 500);
+  liveStatus.textContent = "Running. Sending is disabled until this turn finishes.";
+  try {
+    const res = await fetch("/api/live/message", {method: "POST", headers: {"Content-Type": "application/json"},
+                                                  body: JSON.stringify({conversation_id: LIVE.conv, message: msg})});
+    const out = await res.json();
+    if (!res.ok) {
+      pending.querySelector(".running").outerHTML = `<div class="errbox">${esc(out.error)}</div>`;
+      if (res.status !== 409) liveInput.value = msg;
+      liveStatus.textContent = "";
+      return;
+    }
+    const t = out.turn, id = "L" + n;
+    pending.innerHTML = liveTurnHtml(t, out, id, msg);
+    pending.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => sendText(b.dataset.opt));
+    bindToggles(pending);
+    pending.querySelectorAll("[data-review]").forEach(e => e.onclick = () => openInReview(e.dataset.review));
+    liveStatus.textContent = t.kind === "clarification" ? "The agent needs one more detail. Pick an option or type your answer." : "";
+  } catch (e) {
+    pending.querySelector(".running").outerHTML = `<div class="errbox">Network error: ${esc(e.message)}</div>`;
+  } finally {
+    clearInterval(timer); setBusy(false); liveInput.focus();
+    thread.scrollTop = thread.scrollHeight;
+  }
+}
+
+
+// ---- answer views (tables / bars from the tool's own result) ----
+const fmtV = (v, unit) => {
+  if (v == null) return "–";
+  const n = Number(v).toLocaleString(undefined, {maximumFractionDigits: 2, minimumFractionDigits: unit === "$" ? 2 : 0});
+  return unit === "$" ? (v < 0 ? "-$" + n.slice(1) : "$" + n) : n + (unit ? " " + unit : "");
+};
+const fmtPct = p => p == null ? "" : `${p > 0 ? "▲" : p < 0 ? "▼" : ""} ${Math.abs(p).toFixed(1)}%`;
+function viewHtml(v) {
+  if (!v) return "";
+  let h = `<div class="view"><h4>${esc(v.title)}</h4>`;
+  if (v.kind === "total") h += `<div class="big">${esc(fmtV(v.total, v.unit))}</div>`;
+  if (v.kind === "bars") {
+    const max = Math.max(...v.rows.map(r => Math.abs(r.value || 0)), 1);
+    h += `<div class="bars">${v.rows.map(r => `<span class="lab" title="${esc(r.label)}">${esc(r.label)}</span>
+      <span class="bar ${r.value < 0 ? "neg" : ""}"><i style="width:${(100 * Math.abs(r.value || 0) / max).toFixed(1)}%"></i></span>
+      <span class="num">${esc(fmtV(r.value, v.unit))}${r.share_pct != null ? ` <span class="foot">(${r.share_pct.toFixed(1)}%)</span>` : r.change_pct != null ? ` <span class="${r.change_pct >= 0 ? "up" : "down"}">${esc(fmtPct(r.change_pct))}</span>` : ""}</span>`).join("")}</div>`;
+  }
+  if (v.kind === "compare") {
+    h += `<table><tr><th>${esc(v.group_by || "")}</th><th>${esc(v.a)}</th><th>${esc(v.b)}</th><th>Change</th></tr>
+      ${v.rows.map(r => `<tr><td>${esc(r.label)}</td><td>${esc(fmtV(r.a, v.unit))}</td><td>${esc(fmtV(r.b, v.unit))}</td>
+        <td class="${(r.change_pct || 0) >= 0 ? "up" : "down"}">${esc(fmtPct(r.change_pct))}</td></tr>`).join("")}
+      <tr><td><b>Total</b></td><td><b>${esc(fmtV(v.total_a, v.unit))}</b></td><td><b>${esc(fmtV(v.total_b, v.unit))}</b></td>
+        <td class="${(v.change_pct || 0) >= 0 ? "up" : "down"}"><b>${esc(fmtPct(v.change_pct))}</b></td></tr></table>`;
+  }
+  const foot = [];
+  if (v.kind === "bars" && v.total != null) foot.push(`Total across all: ${fmtV(v.total, v.unit)}`);
+  if (v.truncated && v.rows_total) foot.push(`showing ${v.rows.length} of ${v.rows_total}`);
+  if (foot.length) h += `<div class="foot">${esc(foot.join(" · "))}</div>`;
+  if ((v.notes || []).length) h += `<details><summary>About these numbers (${v.notes.length})</summary><ul>${v.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>`;
+  return h + `<div class="foot">Computed directly from the data, not written by the AI.</div></div>`;
+}
+function stepsHtml(t, ti) {
+  return (t.steps || []).filter(s => s.tool && s.tool !== "final_answer" && s.tool !== "ask_clarification")
+    .map((s, i) => toolCard(s, ti, i)).join("");
+}
+function liveTurnHtml(t, out, id, msg) {
+  let h = `<div class="msg user"><div class="av">U</div><div class="bubble">${esc(msg)}</div></div>`;
+  const ask = (t.steps || []).filter(s => s.tool === "ask_clarification" && !s.error_code).pop();
+  const opts = ask ? (parse(ask.arguments).options || []) : [];
+  const v = out.verification || {}, vfail = (v.checks || []).some(c => c.status === "fail");
+  let text = (t.kind === "error" ? t.error : t.text) || "(no answer)";
+  if (t.kind === "clarification" && opts.length) text = text.replace(/\s*Options:.*$/s, "");
+  let body = `<div class="text">${esc(text)}</div>`;
+  if (t.kind === "clarification" && opts.length)
+    body += `<div class="opts">${opts.map(o => `<button data-opt="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  body += (out.results || []).map(r => viewHtml(r.view)).join("");
+  const flagged = (v.checks || []).filter(c => c.status === "fail").map(c => c.name);
+  if (t.kind === "answer") body += `<div class="trustline ok">✓ Every number in this answer matches a calculation on the data.</div>`;
+  if (t.kind === "answer" && vfail)
+    body += `<div class="trustline warn">⚠ An independent check flagged: ${esc(flagged.join("; "))}. See “Details for reviewers” below.</div>`;
+  else if (t.kind === "unverified")
+    body += `<div class="trustline warn">⚠ Some numbers in this answer could not be matched to the data. Use with care, or ask again more specifically.</div>`;
+  else if (t.kind === "partial") body += `<div class="trustline warn">The agent stopped before finishing. Try asking in a simpler way.</div>`;
+  h += `<div class="msg agent"><div class="av">A</div><div class="bubble">${body}</div></div>`;
+  h += `<details class="reviewer"><summary>Details for reviewers: steps, raw results and checks</summary>
+    ${stepsHtml(t, id)}${resultsHtml(out.results || [])}${verifyHtml(out.verification, id)}
+    <div class="note">${chip("Not graded: no answer key", "c-not_checked")} Saved as a live record · ${esc(t.seconds)}s ·
+      ${(out.usage || {}).requests != null ? esc(out.usage.requests) + " model requests so far · " : ""}<span class="link" data-review="${esc(out.review_run_id)}">Open in Review runs</span></div></details>`;
+  return h;
+}
+function sendText(text) {
+  if (LIVE.busy) return;
+  liveInput.value = text; liveSendMsg();
+}
+
+// ---- plain-language panel for the person asking (Live mode) ----
+const PLAIN_LABEL = {Metric: "Looking at", Period: "Time period", Grouping: "Compared by", Filters: "Only including", Show: "Showing", Item: "Item"};
+const PLAIN_SRC = {"you said": ["you said", ""], "from an earlier question": ["from your earlier question", ""],
+                   "assumed": ["my guess", "guess"], "agent's reading": ["I chose this", "guess"]};
+const PLAIN_VAL = v => ({dollars: "procurement dollars", "none (one total)": "one overall total", none: "everything"}[v] || v);
+const CHANGE = {
+  Metric: {opts: ["procurement dollars", "bottles", "liters"], msg: o => `Use ${o} instead.`},
+  Period: {opts: ["all of 2025", "Q1 2025", "Q2 2025", "Q3 2025", "Q4 2025"], other: true, msg: o => `Use ${o} instead.`},
+  Grouping: {opts: ["store", "county", "city", "category", "vendor", "month", "quarter", "one overall total"],
+             msg: o => o === "one overall total" ? "Show one overall total instead." : `Break it down by ${o} instead.`},
+};
+function apPlainRows(fields, editable) {
+  return `<table>${fields.map(f => {
+    const [src, cls] = PLAIN_SRC[f.source] || [f.source, ""];
+    const c = CHANGE[f.field];
+    return `<tr><td>${esc(PLAIN_LABEL[f.field] || f.field)}</td><td>${esc(PLAIN_VAL(f.value))}${c && editable ?
+      `<button class="chg" data-chg="${esc(f.field)}" ${LIVE.busy ? "disabled" : ""}>change</button>` : ""}
+      <div class="ap-menu" id="menu-${esc(f.field)}" style="display:none"></div></td>
+      <td class="src ${cls}">${esc(src)}</td></tr>`; }).join("")}</table>`;
+}
+function apOpenMenu(field) {
+  const c = CHANGE[field], m = document.getElementById("menu-" + field);
+  if (m.style.display !== "none") { m.style.display = "none"; return; }
+  m.innerHTML = c.opts.map(o => `<button data-pick="${esc(o)}">${esc(o)}</button>`).join("") +
+    (c.other ? `<input placeholder="other, e.g. March 2025" id="other-${field}">` : "");
+  m.style.display = "flex";
+  m.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => sendText(c.msg(b.dataset.pick)));
+  const inp = document.getElementById("other-" + field);
+  if (inp) inp.onkeydown = e => { if (e.key === "Enter" && inp.value.trim()) sendText(c.msg(inp.value.trim())); };
+}
+function apRenderPlain(st) {
+  let dot = "", title = "Ready";
+  const k = st.outcome && st.outcome.kind, vfail = (st.verification || {}).fail;
+  if (st.running) { dot = "run"; title = "Working on it…"; }
+  else if (k === "answer" && !vfail) { dot = "ok"; title = "Answered · numbers checked"; }
+  else if (k === "answer") { dot = "warn"; title = "Answered · a check flagged an issue"; }
+  else if (k === "unverified") { dot = "warn"; title = "Answered · numbers not confirmed"; }
+  else if (k === "clarification") { dot = "warn"; title = "Needs one more detail from you"; }
+  else if (k) { dot = "bad"; title = k === "partial" ? "Stopped before finishing" : "Something went wrong"; }
+  apDot.className = "ap-dot " + dot; apTitle.textContent = title;
+  const ev = st.events || [], now = [...ev].reverse().find(e => e.kind === "call");
+  let h = "";
+  if (st.running) {
+    h += `<div class="ap-bar"><i style="width:${Math.min(100, 100 * st.step / st.max_steps)}%"></i></div>`;
+    h += `<div class="big">${now ? esc(now.text) : "Reading your question"}…</div>`;
+    const rl = document.getElementById("runLine"); if (rl && now) rl.textContent = now.text + "…";
+  }
+  h += `<h5>I understood your question as</h5>`;
+  if (!st.running && k === "clarification") h += `<div>I need one more detail first: please answer the question in the chat.</div>`;
+  else if (st.pending) h += apPlainRows(st.pending.fields, !st.running);
+  else if (!st.running && st.turns === 0) h += `<div class="muted">Ask a question and I'll show how I read it here, so you can correct me.</div>`;
+  else h += `<div class="muted">${st.running ? "Still working out what you need…" : "This answer didn't need a calculation."}</div>`;
+  if (st.pending && !st.running && k !== "clarification" && st.pending.fields.some(f => (PLAIN_SRC[f.source] || [])[1] === "guess"))
+    h += `<div class="muted" style="margin-top:4px">Items marked “I chose this” are my reading. Click “change” if that's not what you meant.</div>`;
+  const m = st.memory || {};
+  h += `<h5>If you ask a follow-up</h5>`;
+  h += (m.fields || []).length
+    ? `<div>I'll keep: ${esc(m.fields.filter(f => ["Metric", "Period", "Grouping"].includes(f.field)).map(f => PLAIN_VAL(f.value)).join(" · "))}</div>
+       <div class="muted">e.g. “what about Q2?” changes only the time period.</div>`
+    : `<div class="muted">Nothing kept yet. I only remember settings from answers whose numbers were checked.</div>`;
+  if (ev.length || st.verification) {
+    h += `<details><summary>Details for reviewers</summary><ol>${ev.filter(e => e.kind !== "think").map(e =>
+      `<li class="${e.kind}">${esc(e.text)}</li>`).join("")}</ol>`;
+    if (st.verification) h += `<div>Independent check: ${Object.entries(st.verification).map(([c, n]) => `${esc(n)} ${esc(c.replace("_", " "))}`).join(" · ")}</div>`;
+    h += `</details>`;
+  }
+  h += `<div class="foot">Based on what the agent actually did, not on its own description.</div>`;
+  apBody.innerHTML = h;
+  apBody.querySelectorAll("[data-chg]").forEach(b => b.onclick = () => apOpenMenu(b.dataset.chg));
+}
+
+// ---- agent status panel: built from real tool calls and results (GET /api/live/state) ----
+const AP = {timer: null, replay: null};
+const apNav_ = document.getElementById("apNav");
+function apRows(fields) {
+  return `<table>${fields.map(f => `<tr><td>${esc(f.field)}</td><td>${esc(f.value)}</td>
+    <td class="src ${f.source === "assumed" ? "assumed" : ""}">${esc(f.source)}</td></tr>`).join("")}</table>`;
+}
+function apRender(st) {
+  if (!AP.replay) return apRenderPlain(st);
+  let dot = "", title = "Agent status: idle";
+  if (st.running) { dot = "run"; title = `${AP.replay ? "At" : "Working ·"} step ${st.step} of ${st.max_steps}`; }
+  else if (st.outcome) {
+    const k = st.outcome.kind;
+    const vfail = (st.verification || {}).fail;
+    dot = k === "answer" && !vfail ? "ok" : (k === "clarification" || k === "unverified" || k === "answer") ? "warn" : "bad";
+    title = st.outcome.label + (k === "answer" ? (vfail ? " · independent check found a problem" : " · numbers match results") : "");
+  }
+  apDot.className = "ap-dot " + dot; apTitle.textContent = title;
+  let h = "";
+  if (st.running) h += `<div class="ap-bar"><i style="width:${Math.min(100, 100 * st.step / st.max_steps)}%"></i></div>`;
+  const ev = st.events || [], now = [...ev].reverse().find(e => e.kind === "call");
+  h += `<h5>${st.running ? (AP.replay ? "Doing at this step" : "Doing now") : "Last action"}</h5><div>${now ? esc(now.text) : '<span class="muted">Nothing yet</span>'}</div>`;
+  h += `<h5>What it understands you asked${st.running ? "" : " (last turn)"}</h5>`;
+  h += st.pending ? apRows(st.pending.fields) : `<div class="muted">${st.running ? "Not decided yet" : "No analysis this turn"}</div>`;
+  if (ev.length) h += `<h5>Steps this turn</h5><ol>${ev.filter(e => e.kind !== "think").map(e =>
+      `<li class="${e.kind}">${esc(e.text)}</li>`).join("")}</ol>`;
+  const m = st.memory || {};
+  h += `<h5>Will remember for follow-ups</h5>`;
+  h += (m.fields || []).length ? apRows(m.fields) + `<div class="muted">From turn ${esc(m.from_turn)}. ${esc(m.note)}</div>` : `<div class="muted">${esc(m.note || "")}</div>`;
+  if (!st.running && st.verification) {
+    const v = st.verification;
+    h += `<h5>Independent check</h5><div>${Object.entries(v).map(([k, n]) =>
+      `<span style="${k === "fail" ? "color:#c53030;font-weight:600" : ""}">${esc(n)} ${esc(k.replace("_", " "))}</span>`).join(" · ")}</div>`;
+    if (v.fail) h += `<div class="muted">See the checks under the answer in the chat before relying on it.</div>`;
+  }
+  if (!st.running && st.outcome && st.outcome.kind === "clarification") h += `<h5>Needs you</h5><div>Answer the question in the chat to continue.</div>`;
+  h += `<div class="foot">${AP.replay ? "Rebuilt from the saved run record; no model was called. " : ""}Shown from the tools the agent actually called, not from the model's own description.</div>`;
+  apBody.innerHTML = h;
+}
+function apNav() {
+  const R = AP.replay;
+  if (!R) { apNav_.innerHTML = ""; return; }
+  const frames = R.panel[R.turn], nT = R.panel.length;
+  apNav_.innerHTML = `<button id="apPrev" title="Previous step (←)">◀</button>
+    <span class="grow">Turn ${R.turn + 1} of ${nT} · step ${R.k + 1} of ${frames.length}${R.k === frames.length - 1 ? " (end)" : ""}</span>
+    <button id="apNext" title="Next step (→)">▶</button>`;
+  apPrev.disabled = R.turn === 0 && R.k === 0;
+  apNext.disabled = R.turn === nT - 1 && R.k === frames.length - 1;
+  apPrev.onclick = () => apStep(-1); apNext.onclick = () => apStep(1);
+}
+function apStep(d) {
+  const R = AP.replay; if (!R) return;
+  let k = R.k + d, t = R.turn;
+  if (k < 0 && t > 0) { t--; k = R.panel[t].length - 1; }
+  else if (k >= R.panel[t].length && t < R.panel.length - 1) { t++; k = 0; }
+  R.turn = t; R.k = Math.max(0, Math.min(k, R.panel[t].length - 1));
+  apRender(R.panel[R.turn][R.k]); apNav();
+}
+function apShowReplay(panel) {
+  if (!panel || !panel.length) { AP.replay = null; agentPanel.classList.add("hidden"); document.body.classList.remove("panel-on"); return; }
+  const t = panel.length - 1;
+  AP.replay = {panel, turn: t, k: panel[t].length - 1};
+  agentPanel.classList.remove("hidden"); document.body.classList.add("panel-on");
+  apMode.textContent = "Replay"; apRender(panel[t][AP.replay.k]); apNav();
+}
+document.addEventListener("keydown", e => {
+  if (!AP.replay || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === "ArrowLeft") apStep(-1); else if (e.key === "ArrowRight") apStep(1);
+});
+async function apRefresh() {
+  if (!LIVE.conv || AP.replay) return;
+  try { const r = await fetch("/api/live/state?id=" + encodeURIComponent(LIVE.conv)); if (r.ok) apRender(await r.json()); } catch (e) {}
+}
+function apPoll(on) {
+  clearInterval(AP.timer); AP.timer = null;
+  if (on) AP.timer = setInterval(apRefresh, 600);
+  apRefresh();
+}
+apHead.onclick = () => { agentPanel.classList.toggle("min"); apToggle.textContent = agentPanel.classList.contains("min") ? "+" : "–"; };
+
+async function openInReview(id) {
+  RUNS = await (await fetch("/api/runs")).json();
+  setMode("review"); renderList(); openRun(id);
+}
+
+tabReview.onclick = () => setMode("review");
+tabLive.onclick = () => setMode("live");
+newConv.onclick = newConversation;
+liveSend.onclick = liveSendMsg;
+liveInput.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); liveSendMsg(); } });
+init();
+</script>
+</body>
+</html>

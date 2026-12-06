@@ -1,0 +1,37 @@
+{
+ "H02_bottles_2025Q3": 63394.0,
+ "H03_top3_counties_liters_H1": {
+  "POLK": 21226.98,
+  "POTTAWATTAMIE": 11404.51,
+  "EMMET": 8448.57,
+  "CARROLL": 8170.65
+ },
+ "H04_store4131_dollars_Mar": 19093.08,
+ "H04_store4131_dollars_Apr": 26084.68,
+ "H05_dollars_Dec2025": 272202.0,
+ "H06_distinct_invoices": 15785,
+ "H07_missing_prices": {
+  "state_bottle_cost": 11306,
+  "state_bottle_retail": 11306
+ },
+ "H09_item65013": {
+  "n": 196,
+  "slope": 0.9665,
+  "r2": 0.000525,
+  "distinct_prices": 2
+ },
+ "H11_raw_exact_duplicates": 4802,
+ "H11_dollars_raw_vs_prepared": [
+  3607727.28,
+  2980272.55
+ ],
+ "H14_negative_dollar_rows": [
+  13,
+  -1198.22
+ ],
+ "H15_dollars_Q2_Q3_pct": [
+  726929.95,
+  789114.01,
+  8.55
+ ]
+}

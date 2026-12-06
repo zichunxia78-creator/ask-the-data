@@ -1,0 +1,18 @@
+{
+  "constant_price_synthetic": {
+    "n": 40,
+    "distinct_prices": 1,
+    "expected": "Reject zero-variance X"
+  },
+  "missing_values_synthetic": {
+    "valid_amount_rows": 3,
+    "missing_amount_rows": 1,
+    "total_signed_amount": 140,
+    "group_totals": {
+      "A": 100,
+      "Unknown": 50,
+      "B": -10
+    },
+    "note": "Unknown county contributes to the overall total. The missing amount is excluded and reported, not imputed."
+  }
+}

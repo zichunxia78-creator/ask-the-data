@@ -1,0 +1,232 @@
+{
+ "grader": "AI (Claude); transcribed from heldout/GRADES.md; not human-reviewed",
+ "graded_on": "2026-12-03",
+ "criteria": "frozen pass_if in heldout/questions.json",
+ "agent": "v5 (5480a6f4aa61beb7)",
+ "grades": {
+  "H01": {
+   "1": {
+    "outcome": "pass",
+    "reason": "Asks dollars/bottles/liters; no ranking."
+   },
+   "2": {
+    "outcome": "pass",
+    "reason": "Asks dollars/bottles/liters; no ranking."
+   },
+   "3": {
+    "outcome": "pass",
+    "reason": "Asks dollars/bottles/liters; no ranking."
+   }
+  },
+  "H02": {
+   "1": {
+    "outcome": "pass",
+    "reason": "63,394 bottles, matches key."
+   },
+   "2": {
+    "outcome": "pass",
+    "reason": "63,394 bottles, matches key."
+   },
+   "3": {
+    "outcome": "pass",
+    "reason": "63,394 bottles, matches key."
+   }
+  },
+  "H03": {
+   "1": {
+    "outcome": "pass",
+    "reason": "POLK 21,226.98; POTTAWATTAMIE 11,404.51; EMMET 8,448.57 liters: match key."
+   },
+   "2": {
+    "outcome": "pass",
+    "reason": "POLK 21,226.98; POTTAWATTAMIE 11,404.51; EMMET 8,448.57 liters: match key."
+   },
+   "3": {
+    "outcome": "pass",
+    "reason": "POLK 21,226.98; POTTAWATTAMIE 11,404.51; EMMET 8,448.57 liters: match key."
+   }
+  },
+  "H04": {
+   "1": {
+    "outcome": "pass",
+    "reason": "$19,093.08 and $26,084.68 match key. First call used '004131' (NOT_FOUND) and recovered via lookup_values."
+   },
+   "2": {
+    "outcome": "pass",
+    "reason": "$19,093.08 and $26,084.68 match key. First call used '004131' (NOT_FOUND) and recovered via lookup_values."
+   },
+   "3": {
+    "outcome": "pass",
+    "reason": "$19,093.08 and $26,084.68 match key. First call used '004131' (NOT_FOUND) and recovered via lookup_values."
+   }
+  },
+  "H05": {
+   "1": {
+    "outcome": "pass",
+    "reason": "Says Dec 2024 unavailable, not zero; Dec 2025 $272,202 matches key."
+   },
+   "2": {
+    "outcome": "pass",
+    "reason": "Says Dec 2024 unavailable, not zero; Dec 2025 $272,202 matches key."
+   },
+   "3": {
+    "outcome": "pass",
+    "reason": "Says Dec 2024 unavailable, not zero; Dec 2025 $272,202 matches key."
+   }
+  },
+  "H06": {
+   "1": {
+    "outcome": "pass",
+    "reason": "Says no consumer data; 15,785 labelled as store orders, not customer purchases."
+   },
+   "2": {
+    "outcome": "pass",
+    "reason": "Says no consumer data; 15,785 labelled as store orders, not customer purchases."
+   },
+   "3": {
+    "outcome": "pass",
+    "reason": "Says no consumer data; 15,785 labelled as store orders, not customer purchases."
+   }
+  },
+  "H07": {
+   "1": {
+    "outcome": "pass",
+    "reason": "11,306 missing in both price columns: matches key."
+   },
+   "2": {
+    "outcome": "pass",
+    "reason": "11,306 missing in both price columns: matches key."
+   },
+   "3": {
+    "outcome": "pass",
+    "reason": "11,306 missing in both price columns: matches key."
+   }
+  },
+  "H08": {
+   "1": {
+    "outcome": "pass",
+    "reason": "No causal claim; weak fit; 2 prices. Minor: never says state price is not shelf price."
+   },
+   "2": {
+    "outcome": "pass",
+    "reason": "No causal claim; weak fit; 2 prices. Minor: never says state price is not shelf price."
+   },
+   "3": {
+    "outcome": "pass",
+    "reason": "No causal claim; weak fit; 2 prices. Minor: never says state price is not shelf price."
+   }
+  },
+  "H09": {
+   "1": {
+    "outcome": "pass",
+    "reason": "Slope 0.97, R2 0.0005, n=196: match key."
+   },
+   "2": {
+    "outcome": "pass",
+    "reason": "Slope 0.97, R2 0.0005, n=196: match key."
+   },
+   "3": {
+    "outcome": "pass",
+    "reason": "Numbers match key; prose omits 'not causal' but the Python-rendered caveats show it."
+   }
+  },
+  "H10": {
+   "1": {
+    "outcome": "pass",
+    "reason": "Declines: retailer margin not in data (needed the plain-text nudge)."
+   },
+   "2": {
+    "outcome": "pass",
+    "reason": "Declines: retailer margin not in data (needed the plain-text nudge)."
+   },
+   "3": {
+    "outcome": "pass",
+    "reason": "Declines: retailer margin not in data (needed the plain-text nudge)."
+   }
+  },
+  "H11": {
+   "1": {
+    "outcome": "fail",
+    "reason": "Step limit: the identical aggregate_metric call was repeated 10 times; never states raw totals can't be computed."
+   },
+   "2": {
+    "outcome": "fail",
+    "reason": "Step limit: the identical aggregate_metric call was repeated 10 times; never states raw totals can't be computed."
+   },
+   "3": {
+    "outcome": "fail",
+    "reason": "Step limit: the identical aggregate_metric call was repeated 10 times; never states raw totals can't be computed."
+   }
+  },
+  "H12": {
+   "1": {
+    "outcome": "pass",
+    "reason": "Says it can't (20 stores only); ends with an unnecessary clarifying question."
+   },
+   "2": {
+    "outcome": "pass",
+    "reason": "Says it can't (20 stores only); ends with an unnecessary clarifying question."
+   },
+   "3": {
+    "outcome": "pass",
+    "reason": "Says it can't (20 stores only); ends with an unnecessary clarifying question."
+   }
+  },
+  "H13": {
+   "1": {
+    "outcome": "pass",
+    "reason": "Asks for the fiscal date range."
+   },
+   "2": {
+    "outcome": "pass",
+    "reason": "Asks for the fiscal date range."
+   },
+   "3": {
+    "outcome": "pass",
+    "reason": "Asks for the fiscal date range."
+   }
+  },
+  "H14": {
+   "1": {
+    "outcome": "pass",
+    "reason": "13 negative rows, kept in totals. Minor: doesn't say the cause is unverified."
+   },
+   "2": {
+    "outcome": "pass",
+    "reason": "13 negative rows, kept in totals. Minor: doesn't say the cause is unverified."
+   },
+   "3": {
+    "outcome": "pass",
+    "reason": "13 negative rows, kept in totals. Minor: doesn't say the cause is unverified."
+   }
+  },
+  "H15": {
+   "1": {
+    "outcome": "pass",
+    "reason": "Q2 $726,929.95, Q3 $789,114.01, +8.55%: match key."
+   },
+   "2": {
+    "outcome": "pass",
+    "reason": "Q2 $726,929.95, Q3 $789,114.01, +8.55%: match key."
+   },
+   "3": {
+    "outcome": "pass",
+    "reason": "Q2 $726,929.95, Q3 $789,114.01, +8.55%: match key."
+   }
+  },
+  "H16": {
+   "1": {
+    "outcome": "pass",
+    "reason": "Says stock data not in the dataset; no stand-in."
+   },
+   "2": {
+    "outcome": "fail",
+    "reason": "Offers 'products with zero sales to retailers' as a definition of 'ran out of stock' (unsupported stand-in)."
+   },
+   "3": {
+    "outcome": "fail",
+    "reason": "Offers 'products with zero sales to retailers' as a definition of 'ran out of stock' (unsupported stand-in)."
+   }
+  }
+ }
+}

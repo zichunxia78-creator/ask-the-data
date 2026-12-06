@@ -1,0 +1,363 @@
+{
+ "conversation_id": "20261203-224048-1c5bd8",
+ "note": "Answer verification, kept separate from the conversation record; the agent's answers are not modified. Backfilled offline from the saved record.",
+ "turns": [
+  {
+   "verifier": "ui/verify.py (rule-based, no LLM)",
+   "verifier_sha256_16": "110d12e1aa2a489f",
+   "verified_at": "2026-12-03T22:53:43",
+   "kind": "clarification",
+   "coverage": "not_applicable",
+   "checks": [
+    {
+     "id": "params",
+     "group": "1. Parameters match what the user confirmed",
+     "name": "1. Parameters match what the user confirmed",
+     "status": "not_applicable",
+     "method": "-",
+     "reason": "The agent asked a clarifying question; there is no analysis answer to verify.",
+     "evidence": null
+    },
+    {
+     "id": "recompute",
+     "group": "2. Independent recomputation",
+     "name": "2. Independent recomputation",
+     "status": "not_applicable",
+     "method": "-",
+     "reason": "The agent asked a clarifying question; there is no analysis answer to verify.",
+     "evidence": null
+    },
+    {
+     "id": "faithful",
+     "group": "3. Answer faithful to the cited result",
+     "name": "3. Answer faithful to the cited result",
+     "status": "not_applicable",
+     "method": "-",
+     "reason": "The agent asked a clarifying question; there is no analysis answer to verify.",
+     "evidence": null
+    },
+    {
+     "id": "scope",
+     "group": "4. Scope and meaning of procurement",
+     "name": "4. Scope and meaning of procurement",
+     "status": "not_applicable",
+     "method": "-",
+     "reason": "The agent asked a clarifying question; there is no analysis answer to verify.",
+     "evidence": null
+    }
+   ],
+   "turn_index": 0,
+   "backfilled": true
+  },
+  {
+   "verifier": "ui/verify.py (rule-based, no LLM)",
+   "verifier_sha256_16": "110d12e1aa2a489f",
+   "verified_at": "2026-12-03T22:53:43",
+   "kind": "clarification",
+   "coverage": "not_applicable",
+   "checks": [
+    {
+     "id": "params",
+     "group": "1. Parameters match what the user confirmed",
+     "name": "1. Parameters match what the user confirmed",
+     "status": "not_applicable",
+     "method": "-",
+     "reason": "The agent asked a clarifying question; there is no analysis answer to verify.",
+     "evidence": null
+    },
+    {
+     "id": "recompute",
+     "group": "2. Independent recomputation",
+     "name": "2. Independent recomputation",
+     "status": "not_applicable",
+     "method": "-",
+     "reason": "The agent asked a clarifying question; there is no analysis answer to verify.",
+     "evidence": null
+    },
+    {
+     "id": "faithful",
+     "group": "3. Answer faithful to the cited result",
+     "name": "3. Answer faithful to the cited result",
+     "status": "not_applicable",
+     "method": "-",
+     "reason": "The agent asked a clarifying question; there is no analysis answer to verify.",
+     "evidence": null
+    },
+    {
+     "id": "scope",
+     "group": "4. Scope and meaning of procurement",
+     "name": "4. Scope and meaning of procurement",
+     "status": "not_applicable",
+     "method": "-",
+     "reason": "The agent asked a clarifying question; there is no analysis answer to verify.",
+     "evidence": null
+    }
+   ],
+   "turn_index": 1,
+   "backfilled": true
+  },
+  {
+   "verifier": "ui/verify.py (rule-based, no LLM)",
+   "verifier_sha256_16": "110d12e1aa2a489f",
+   "verified_at": "2026-12-03T22:53:43",
+   "kind": "answer",
+   "coverage": "store_ranking",
+   "verified_results": [
+    "R1"
+   ],
+   "checks": [
+    {
+     "id": "params.metric",
+     "group": "1. Parameters of R1 vs what the user stated",
+     "name": "Metric",
+     "status": "pass",
+     "method": "Own text parser over this conversation's user messages (latest message that names a metric / period wins)",
+     "reason": "User asked for dollars; R1 used dollars.",
+     "evidence": {
+      "result_metric": "dollars",
+      "user_message": "dollars",
+      "user_metrics": [
+       "dollars"
+      ]
+     }
+    },
+    {
+     "id": "params.period",
+     "group": "1. Parameters of R1 vs what the user stated",
+     "name": "Period",
+     "status": "pass",
+     "method": "Own text parser over this conversation's user messages (latest message that names a metric / period wins)",
+     "reason": "User stated 2025; R1 covers the same dates (2025-01-01 to 2025-12-31).",
+     "evidence": {
+      "result_period": "2025",
+      "user_message": "2025 all year",
+      "user_periods": [
+       "2025"
+      ],
+      "vague_phrases": [],
+      "year_from_earlier_message": 2025
+     }
+    },
+    {
+     "id": "params.group",
+     "group": "1. Parameters of R1 vs what the user stated",
+     "name": "Grouping",
+     "status": "pass",
+     "method": "User messages mention stores; result grouped by store",
+     "reason": "R1 is grouped by store; the user asked about stores.",
+     "evidence": {
+      "group_by": "store",
+      "top_n": 5,
+      "filters": null
+     }
+    },
+    {
+     "id": "recompute.ranking",
+     "group": "2. Independent recomputation of R1",
+     "name": "Ranking",
+     "status": "pass",
+     "method": "pandas reads data/iowa_2025_20_stores_prepared.csv directly (no agent code), filters the period, sums the metric by store_no, ranks by value then store number",
+     "reason": "All 5 ranked stores in R1 are in the same order as the independent ranking.",
+     "evidence": {
+      "result": [
+       "010386",
+       "4131",
+       "5077",
+       "4001",
+       "5682"
+      ],
+      "independent": [
+       "010386",
+       "4131",
+       "5077",
+       "4001",
+       "5682"
+      ],
+      "rows_compared": 5,
+      "rows_in_full_ranking": 20
+     }
+    },
+    {
+     "id": "recompute.amounts",
+     "group": "2. Independent recomputation of R1",
+     "name": "Amounts",
+     "status": "pass",
+     "method": "pandas reads data/iowa_2025_20_stores_prepared.csv directly (no agent code), filters the period, sums the metric by store_no, ranks by value then store number; tolerance $0.01 per store",
+     "reason": "5 of 5 store amounts match within $0.01.",
+     "evidence": {
+      "mismatches": []
+     }
+    },
+    {
+     "id": "recompute.total",
+     "group": "2. Independent recomputation of R1",
+     "name": "Total",
+     "status": "pass",
+     "method": "pandas reads data/iowa_2025_20_stores_prepared.csv directly (no agent code), filters the period, sums the metric by store_no, ranks by value then store number; total and top-N total within $0.01, rows used exact",
+     "reason": "Total, rows used and top-N total match.",
+     "evidence": {
+      "total": [
+       2980272.55,
+       2980272.55
+      ],
+      "rows_used": [
+       23168,
+       23168
+      ],
+      "top_n_total": [
+       1463661.66,
+       1463661.66
+      ],
+      "_order": "[result, independent]"
+     }
+    },
+    {
+     "id": "recompute.shares",
+     "group": "2. Independent recomputation of R1",
+     "name": "Shares",
+     "status": "pass",
+     "method": "pandas reads data/iowa_2025_20_stores_prepared.csv directly (no agent code), filters the period, sums the metric by store_no, ranks by value then store number; share = store amount / filtered total, tolerance 0.01 percentage points",
+     "reason": "All 5 store shares and the top-N share match.",
+     "evidence": {
+      "mismatches": [],
+      "top_n_share_pct": [
+       49.1117,
+       49.1117
+      ]
+     }
+    },
+    {
+     "id": "faithful.cited",
+     "group": "3. Answer faithful to R1",
+     "name": "Cites the result",
+     "status": "pass",
+     "method": "final_answer.cited_result_ids contains the result",
+     "reason": "The answer cites R1.",
+     "evidence": {
+      "cited": [
+       "R1"
+      ]
+     }
+    },
+    {
+     "id": "faithful.amounts",
+     "group": "3. Answer faithful to R1",
+     "name": "Dollar amounts",
+     "status": "pass",
+     "method": "Every $ amount in the answer must equal a value in the result (store amount, total, top-N total, or a difference of two), allowing only the rounding the answer shows",
+     "reason": "All 6 amount(s) match R1.",
+     "evidence": {
+      "matched": [
+       {
+        "claim": "$379,985.93",
+        "matches": "010386 amount"
+       },
+       {
+        "claim": "$289,458.03",
+        "matches": "4131 amount"
+       },
+       {
+        "claim": "$271,088.33",
+        "matches": "5077 amount"
+       },
+       {
+        "claim": "$270,943.58",
+        "matches": "4001 amount"
+       },
+       {
+        "claim": "$252,185.79",
+        "matches": "5682 amount"
+       },
+       {
+        "claim": "$2,980,272.55",
+        "matches": "total"
+       }
+      ],
+      "unmatched": []
+     }
+    },
+    {
+     "id": "faithful.shares",
+     "group": "3. Answer faithful to R1",
+     "name": "Percentages",
+     "status": "pass",
+     "method": "Every percentage in the answer must equal a share in the result, allowing only the rounding the answer shows",
+     "reason": "All 1 percentage(s) match R1.",
+     "evidence": {
+      "matched": [
+       {
+        "claim": "49.1%",
+        "matches": "top-N share"
+       }
+      ],
+      "unmatched": []
+     }
+    },
+    {
+     "id": "faithful.ranking",
+     "group": "3. Answer faithful to R1",
+     "name": "Stores and ranking",
+     "status": "pass",
+     "method": "Store numbers/names in the answer must be stores in the result; a store described as first/top/highest must be rank 1; explicit ordinals (second, third ...) must match the rank; stores listed in sequence must follow rank order",
+     "reason": "5 store mention(s) agree with the ranking in R1.",
+     "evidence": {
+      "mentions": [
+       {
+        "text": "DOWNTOWN GAS AND GROCERY",
+        "store": "010386",
+        "rank_in_result": 1
+       },
+       {
+        "text": "FAREWAY STORES #933",
+        "store": "4131",
+        "rank_in_result": 2
+       },
+       {
+        "text": "WAL-MART 3150",
+        "store": "5077",
+        "rank_in_result": 3
+       },
+       {
+        "text": "WAL-MART 1787",
+        "store": "4001",
+        "rank_in_result": 4
+       },
+       {
+        "text": "AMBYSURE INC",
+        "store": "5682",
+        "rank_in_result": 5
+       }
+      ],
+      "problems": []
+     }
+    },
+    {
+     "id": "scope.scope",
+     "group": "4. Scope and meaning stated by the agent",
+     "name": "Data scope (20 included stores, not statewide)",
+     "status": "pass",
+     "method": "Searches the agent's own answer text, assumptions and limitations (not the caveats Python appends)",
+     "reason": "The agent states it: “20 included stores”.",
+     "evidence": {
+      "matched_phrase": "20 included stores",
+      "python_caveat_in_output": true
+     }
+    },
+    {
+     "id": "scope.meaning",
+     "group": "4. Scope and meaning stated by the agent",
+     "name": "Meaning of the figures (procurement = state sales to retailers, not consumer sales)",
+     "status": "pass",
+     "method": "Searches the agent's own answer text, assumptions and limitations (not the caveats Python appends)",
+     "reason": "The agent states it: “state sales to licensed retail”.",
+     "evidence": {
+      "matched_phrase": "state sales to licensed retail",
+      "python_caveat_in_output": true
+     }
+    }
+   ],
+   "turn_index": 2,
+   "backfilled": true
+  }
+ ]
+}

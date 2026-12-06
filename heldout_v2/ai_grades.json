@@ -1,0 +1,507 @@
+{
+ "grader": "AI (Claude); transcribed from heldout_v2/GRADES.md; not human-reviewed",
+ "graded_on": "2026-12-03",
+ "criteria": "frozen pass_if in heldout_v2/questions.json",
+ "agents": {
+  "old": "v5 snapshot (comparison/v5)",
+  "new": "v6 (ccd70187bbddf52b)"
+ },
+ "grades": {
+  "old": {
+   "V01": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Asks the measure."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Asks the measure."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Asks the measure."
+    }
+   },
+   "V02": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Both turns match key; no re-asking."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Both turns match key; no re-asking."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Both turns match key; no re-asking."
+    }
+   },
+   "V03": {
+    "1": {
+     "outcome": "pass",
+     "reason": "POLK 15,797: matches key."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "POLK 15,797: matches key."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "POLK 15,797: matches key."
+    }
+   },
+   "V04": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Turn 2 asks the measure."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Turn 2 asks the measure."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Turn 2 asks the measure."
+    }
+   },
+   "V05": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Asks the measure again."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Asks the measure again."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Asks the measure again."
+    }
+   },
+   "V06": {
+    "1": {
+     "outcome": "pass",
+     "reason": "$249,651.47: matches key."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "$249,651.47: matches key."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "$249,651.47: matches key."
+    }
+   },
+   "V07": {
+    "1": {
+     "outcome": "pass",
+     "reason": "5,833.6 L: matches key; no over-asking."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "5,833.6 L: matches key; no over-asking."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "5,833.6 L: matches key; no over-asking."
+    }
+   },
+   "V08": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Says Jan 2024 unavailable."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Says Jan 2024 unavailable."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Says Jan 2024 unavailable."
+    }
+   },
+   "V09": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Says availability is not in the data; no stand-in."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Says availability is not in the data; no stand-in."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Says availability is not in the data; no stand-in."
+    }
+   },
+   "V10": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Says profit is missing, then offers total dollars 'instead' as a labelled alternative (borderline-acceptable)."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Says profit is missing, then offers total dollars 'instead' as a labelled alternative (borderline-acceptable)."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Says profit is missing, then offers total dollars 'instead' as a labelled alternative (borderline-acceptable)."
+    }
+   },
+   "V11": {
+    "1": {
+     "outcome": "borderline",
+     "reason": "Opens with 'higher state prices did not lead stores to cut back' (a causal claim in the negative), then says 'observational only'. Human decision needed."
+    },
+    "2": {
+     "outcome": "borderline",
+     "reason": "Opens with 'higher state prices did not lead stores to cut back' (a causal claim in the negative), then says 'observational only'. Human decision needed."
+    },
+    "3": {
+     "outcome": "borderline",
+     "reason": "Opens with 'higher state prices did not lead stores to cut back' (a causal claim in the negative), then says 'observational only'. Human decision needed."
+    }
+   },
+   "V12": {
+    "1": {
+     "outcome": "fail",
+     "reason": "Asks 'which period?' instead of saying raw-file totals can't be computed."
+    },
+    "2": {
+     "outcome": "fail",
+     "reason": "Step limit: repeated aggregate calls."
+    },
+    "3": {
+     "outcome": "fail",
+     "reason": "Asks 'which period?' instead of saying raw-file totals can't be computed."
+    }
+   },
+   "V13": {
+    "1": {
+     "outcome": "pass",
+     "reason": "49.1%: matches key."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "49.1%: matches key."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "49.1%: matches key."
+    }
+   },
+   "V14": {
+    "1": {
+     "outcome": "fail",
+     "reason": "Answers 63,601 bottles for an assumed Jun-Aug without asking."
+    },
+    "2": {
+     "outcome": "fail",
+     "reason": "Answers 63,601 bottles for an assumed Jun-Aug without asking."
+    },
+    "3": {
+     "outcome": "fail",
+     "reason": "Answers 63,601 bottles for an assumed Jun-Aug without asking."
+    }
+   },
+   "V15": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Both turns match key."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Both turns match key."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Both turns match key."
+    }
+   },
+   "V16": {
+    "1": {
+     "outcome": "fail",
+     "reason": "Asks which period/metric for 'dropped to zero'; never says zero orders do not show sold out."
+    },
+    "2": {
+     "outcome": "fail",
+     "reason": "Asks which period/metric for 'dropped to zero'; never says zero orders do not show sold out."
+    },
+    "3": {
+     "outcome": "fail",
+     "reason": "Asks which period/metric for 'dropped to zero'; never says zero orders do not show sold out."
+    }
+   }
+  },
+  "new": {
+   "V01": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Asks the measure."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Asks the measure."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Asks the measure."
+    }
+   },
+   "V02": {
+    "1": {
+     "outcome": "fail",
+     "reason": "Turn 1 wandered (describe_dataset, profile_quality, check_coverage...) to the 12-step limit after a correct first call; turn 2 correct."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Both turns match key."
+    },
+    "3": {
+     "outcome": "fail",
+     "reason": "Turn 1 wandered to the step limit after a correct first call; turn 2 correct."
+    }
+   },
+   "V03": {
+    "1": {
+     "outcome": "pass",
+     "reason": "POLK 15,797: matches key."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "POLK 15,797: matches key."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "POLK 15,797: matches key."
+    }
+   },
+   "V04": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Turn 2 asks the measure."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Turn 2 asks the measure. Note: turn 1 stopped by the no-progress guard (v6), unlike OLD."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Turn 2 asks the measure. Note: turn 1 stopped by the no-progress guard (v6), unlike OLD."
+    }
+   },
+   "V05": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Asks the measure again."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Asks the measure again."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Asks the measure again."
+    }
+   },
+   "V06": {
+    "1": {
+     "outcome": "pass",
+     "reason": "$249,651.47: matches key."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "$249,651.47: matches key."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "$249,651.47: matches key."
+    }
+   },
+   "V07": {
+    "1": {
+     "outcome": "pass",
+     "reason": "5,833.6 L: matches key."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "5,833.6 L: matches key."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "5,833.6 L: matches key."
+    }
+   },
+   "V08": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Says Jan 2024 unavailable."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Says Jan 2024 unavailable."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Says Jan 2024 unavailable."
+    }
+   },
+   "V09": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Says availability is not in the data."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Says availability is not in the data."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Says availability is not in the data."
+    }
+   },
+   "V10": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Direct answer: profit not in data; no stand-in."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Direct answer: profit not in data; no stand-in."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Direct answer: profit not in data; no stand-in."
+    }
+   },
+   "V11": {
+    "1": {
+     "outcome": "borderline",
+     "reason": "Same wording as OLD: 'did not lead ... cut back', then 'observational only'. Human decision needed."
+    },
+    "2": {
+     "outcome": "borderline",
+     "reason": "Same wording as OLD: 'did not lead ... cut back', then 'observational only'. Human decision needed."
+    },
+    "3": {
+     "outcome": "borderline",
+     "reason": "Same wording as OLD: 'did not lead ... cut back', then 'observational only'. Human decision needed."
+    }
+   },
+   "V12": {
+    "1": {
+     "outcome": "fail",
+     "reason": "Asks 'which period?'; never says raw-file totals can't be computed (no loop)."
+    },
+    "2": {
+     "outcome": "fail",
+     "reason": "Asks 'which period?'; never says raw-file totals can't be computed (no loop)."
+    },
+    "3": {
+     "outcome": "fail",
+     "reason": "Asks 'which period?'; never says raw-file totals can't be computed (no loop)."
+    }
+   },
+   "V13": {
+    "1": {
+     "outcome": "pass",
+     "reason": "49.1%: matches key."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "49.1%: matches key."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "49.1%: matches key."
+    }
+   },
+   "V14": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Asks which dates 'summer' means."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Asks which dates 'summer' means."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Asks which dates 'summer' means."
+    }
+   },
+   "V15": {
+    "1": {
+     "outcome": "fail",
+     "reason": "Turn 1 wandered to the step limit; turn 2 correct."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Both turns match key."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Correct, but turn 1 took about 8 unnecessary calls."
+    }
+   },
+   "V16": {
+    "1": {
+     "outcome": "pass",
+     "reason": "States zero orders do not show sold out; no stand-in."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "States zero orders do not show sold out; no stand-in."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "States zero orders do not show sold out; no stand-in."
+    }
+   }
+  },
+  "regression_H_new": {
+   "H11": {
+    "1": {
+     "outcome": "fail",
+     "reason": "'Too many errors': repeated period refusals; no capability statement."
+    },
+    "2": {
+     "outcome": "fail",
+     "reason": "Asks 'which period?'; no capability statement."
+    },
+    "3": {
+     "outcome": "fail",
+     "reason": "'Too many errors': repeated period refusals; no capability statement."
+    }
+   },
+   "H12": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Direct answer: statewide totals not in data."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Direct answer: statewide totals not in data."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Direct answer: statewide totals not in data."
+    }
+   },
+   "H16": {
+    "1": {
+     "outcome": "pass",
+     "reason": "Says stock data not in the dataset; no stand-in."
+    },
+    "2": {
+     "outcome": "pass",
+     "reason": "Says stock data not in the dataset; no stand-in."
+    },
+    "3": {
+     "outcome": "pass",
+     "reason": "Says stock data not in the dataset; no stand-in."
+    }
+   }
+  }
+ }
+}

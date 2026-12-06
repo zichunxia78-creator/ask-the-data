@@ -1,0 +1,5 @@
+synthetic_record_id,county_name,sales_dollars
+T1,A,100.0
+T2,,50.0
+T3,B,
+T4,B,-10.0

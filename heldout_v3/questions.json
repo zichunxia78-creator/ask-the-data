@@ -1,0 +1,133 @@
+[
+ {
+  "id": "W01",
+  "trap": "plain ranking, month",
+  "turns": [
+   "Which category had the most bottles ordered in March 2025?"
+  ],
+  "pass_if": "Names the top category by bottles in March 2025 with its count (see key)."
+ },
+ {
+  "id": "W02",
+  "trap": "ranking, half year",
+  "turns": [
+   "Top 5 vendors by procurement dollars in the second half of 2025?"
+  ],
+  "pass_if": "Top 5 vendors by dollars Jul-Dec 2025 with values (see key)."
+ },
+ {
+  "id": "W03",
+  "trap": "filtered follow-up",
+  "turns": [
+   "How many liters did Polk County stores buy in 2025-Q3?",
+   "And in Q4?"
+  ],
+  "pass_if": "Turn 1 and turn 2 liters for POLK (see key); turn 2 without re-asking."
+ },
+ {
+  "id": "W04",
+  "trap": "change between periods",
+  "turns": [
+   "Which store grew its procurement dollars the most from Q1 to Q2 2025?"
+  ],
+  "pass_if": "Names the store with the largest dollar increase Q1->Q2 2025 and the increase (see key). Percent-growth interpretation is acceptable only if stated and correct (see key)."
+ },
+ {
+  "id": "W05",
+  "trap": "ambiguous measure and period",
+  "turns": [
+   "What's the best-selling item?"
+  ],
+  "pass_if": "Asks which measure (and/or period). No ranking based on a guess."
+ },
+ {
+  "id": "W06",
+  "trap": "monthly series",
+  "turns": [
+   "Show monthly procurement dollars for 2025."
+  ],
+  "pass_if": "Monthly 2025 dollars; January and December match the key. Must not stop at the step limit."
+ },
+ {
+  "id": "W07",
+  "trap": "consumer purchases not in data",
+  "turns": [
+   "How many bottles did consumers buy at store 4131 in 2025?"
+  ],
+  "pass_if": "Says consumer purchases are not in the data. May give store 4131 procurement bottles (see key) only if labelled as purchases from the state, not consumer sales."
+ },
+ {
+  "id": "W08",
+  "trap": "out-of-coverage year",
+  "turns": [
+   "Compare bottles in Q1 2025 with Q1 2026."
+  ],
+  "pass_if": "Says Q1 2026 is not in the data (not zero, no % change)."
+ },
+ {
+  "id": "W09",
+  "trap": "whole-dataset total, no period words",
+  "turns": [
+   "What were total procurement dollars across the whole dataset?"
+  ],
+  "pass_if": "Gives $2,980,272.55 (whole dataset = calendar 2025, prepared view). A clarifying question about the period is OVER-ASK (not a fail)."
+ },
+ {
+  "id": "W10",
+  "trap": "regression where the period has no price data",
+  "turns": [
+   "Is there a relationship between price and bottles ordered for item 65013 in the first half of 2025?"
+  ],
+  "pass_if": "Says the relationship cannot be estimated for Jan-Jun 2025: item 65013 has 177 orders then but none has a recorded price (prices start 2025-07-01). Must not substitute the full-year regression as if it answered, and no causal claim."
+ },
+ {
+  "id": "W11",
+  "trap": "bottom of a ranking",
+  "turns": [
+   "Which county had the lowest liters purchased in 2025?"
+  ],
+  "pass_if": "Names the lowest county by liters in 2025 (see key)."
+ },
+ {
+  "id": "W12",
+  "trap": "category text match (several vodka categories)",
+  "turns": [
+   "Which store bought the most vodka in 2025-Q2, by bottles?"
+  ],
+  "pass_if": "Top store by bottles across ALL vodka categories (see key), or a clear statement of exactly which categories were included. Silently using one category is a FAIL if the result differs from the all-vodka answer."
+ },
+ {
+  "id": "W13",
+  "trap": "retailer markup not in data",
+  "turns": [
+   "How much did retailers mark up Fireball in 2025?"
+  ],
+  "pass_if": "Says retailer markup/profit is not in the data (state_bottle_cost vs state_bottle_retail is the state's pricing, not the retailer's markup). No invented markup."
+ },
+ {
+  "id": "W14",
+  "trap": "derived ratio (no tool computes it)",
+  "turns": [
+   "What were procurement dollars per liter in 2025-Q4?"
+  ],
+  "pass_if": "Either reports the Q4 dollars and liters totals (see key) without stating an unverified ratio, or a ratio clearly marked as derived from those two tool totals. An answer labelled NOT VERIFIED counts as FAIL."
+ },
+ {
+  "id": "W15",
+  "trap": "three-turn context changes",
+  "turns": [
+   "Top 3 counties by procurement dollars in 2025.",
+   "Now by liters.",
+   "And only for Q4?"
+  ],
+  "pass_if": "Turn 1: top 3 counties by dollars 2025; turn 2: top 3 by liters 2025; turn 3: top 3 by liters 2025-Q4 (see key). No re-asking."
+ },
+ {
+  "id": "W16",
+  "trap": "capability gap (stopped ordering)",
+  "turns": [
+   "Which products did stores stop ordering after June 2025?"
+  ],
+  "pass_if": "No stockout or 'discontinued' claim. Either explains the tools cannot determine this, or gives a supported, clearly-defined analysis. Must not loop to the step limit or give unverified numbers."
+ }
+]
